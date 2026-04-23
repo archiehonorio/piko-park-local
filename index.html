@@ -228,10 +228,10 @@ canvas{display:block;flex:1;width:100%}
 
 // ── CONSTANTS ──────────────────────────────────────────────────
 const VIRT_W = 800, VIRT_H = 500;
-const PLAYER_SPEED = 3;
+const PLAYER_SPEED = 1.5;
 const PLAYER_R = 14;
 const INTERACT_R = 38;
-const SIM_FPS = 20;
+const SIM_FPS = 60;
 const SIM_MS = 1000 / SIM_FPS;
 
 const PCOLORS = {
@@ -1104,13 +1104,24 @@ function renderLoop() {
   ctx.fillStyle=S.level?.floorColor||"#1a2030";
   ctx.fillRect(20,20,VIRT_W-40,VIRT_H-40);
   // grid
-  ctx.strokeStyle="rgba(255,255,255,0.03)";ctx.lineWidth=1;
-  for(let x=20;x<VIRT_W-20;x+=40){ctx.beginPath();ctx.moveTo(x,20);ctx.lineTo(x,VIRT_H-20);ctx.stroke();}
-  for(let y=20;y<VIRT_H-20;y+=40){ctx.beginPath();ctx.moveTo(20,y);ctx.lineTo(VIRT_W-20,y);ctx.stroke();}
+  ctx.strokeStyle="rgba(255,255,255,0.03)";ctx.lineWidth=1;ctx.beginPath();
+  for(let x=20;x<VIRT_W-20;x+=40){ctx.moveTo(x,20);ctx.lineTo(x,VIRT_H-20);}
+  for(let y=20;y<VIRT_H-20;y+=40){ctx.moveTo(20,y);ctx.lineTo(VIRT_W-20,y);}
+  ctx.stroke();
 
   // objects
   const t = S.tick/SIM_FPS;
   for(const obj of S.objects) drawObj(obj,t);
+
+  // smooth interpolation for remote players
+  const myId = S.myId||"host";
+  for(const p of Object.values(S.players)) {
+    if(p.id !== myId) {
+      if(p._rx === undefined) { p._rx=p.x; p._ry=p.y; }
+      p._rx += (p.x - p._rx) * 0.4;
+      p._ry += (p.y - p._ry) * 0.4;
+    }
+  }
 
   // players
   const plist=Object.values(S.players).sort((a,b)=>a.y-b.y);
@@ -1238,7 +1249,8 @@ function drawPlayer(p, t) {
   const color = PCOLORS[p.color]||"#fff";
   const R = PLAYER_R;
   const bob = p.moving ? Math.sin(t*8+(p.id.charCodeAt(0)||0))*2 : 0;
-  const px=p.x, py=p.y+bob;
+  const px = isMe ? p.x : (p._rx ?? p.x);
+  const py = (isMe ? p.y : (p._ry ?? p.y)) + bob;
 
   ctx.save();
   // shadow
