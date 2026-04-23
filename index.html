@@ -323,14 +323,14 @@ const LEVELS = [
     hint:"Wrong order resets everything — communicate!",
     walls:[
       {x:0,y:0,w:800,h:20},{x:0,y:480,w:800,h:20},{x:0,y:0,w:20,h:500},{x:780,y:0,w:20,h:500},
-      {x:200,y:20,w:20,h:460},{x:400,y:20,w:20,h:460},{x:600,y:20,w:20,h:460}
+      {x:200,y:20,w:20,h:190},{x:200,y:290,w:20,h:190}
     ],
     spawns:[{x:80,y:180},{x:80,y:260},{x:80,y:140},{x:80,y:320},{x:110,y:180},{x:110,y:260},{x:110,y:140},{x:110,y:320}],
     objects:[
       {type:"switch",id:"sw1",x:280,y:180,order:1,label:"1"},{type:"switch",id:"sw2",x:280,y:310,order:2,label:"2"},
-      {type:"gate",id:"gA",x:380,y:20,w:20,h:460,openWhen:["sw1","sw2"]},
+      {type:"gate",id:"gA",x:400,y:20,w:20,h:460,openWhen:["sw1","sw2"]},
       {type:"switch",id:"sw3",x:480,y:180,order:3,label:"3"},{type:"switch",id:"sw4",x:480,y:310,order:4,label:"4"},
-      {type:"gate",id:"gB",x:580,y:20,w:20,h:460,openWhen:["sw1","sw2","sw3","sw4"]},
+      {type:"gate",id:"gB",x:600,y:20,w:20,h:460,openWhen:["sw1","sw2","sw3","sw4"]},
       {type:"goal",id:"goal",x:620,y:185,w:140,h:130,label:"EXIT"}
     ],
     winCondition:{type:"sequence",sequence:["sw1","sw2","sw3","sw4"]}
