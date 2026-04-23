@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
-<title>Piko Park 🎮</title>
+<title>Puzzle Puzzle 🎮</title>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"></script>
 <style>
@@ -135,7 +135,7 @@ canvas{display:block;flex:1;width:100%}
 
 <!-- LOBBY -->
 <div id="lobby" class="screen active">
-  <div class="logo"><h1>🎮 Piko Park</h1><p>Co-op Puzzle · Up to 8 Players</p></div>
+  <div class="logo"><h1>🎮 Puzzle Puzzle</h1><p>Co-op Puzzle · Up to 8 Players</p></div>
   <div class="card">
     <h2>Enter the Room</h2>
     <div class="lbl">Your Name</div>
@@ -263,193 +263,232 @@ function showScreen(id) {
 
 // ── LEVELS ─────────────────────────────────────────────────────
 const LEVELS = [
+  // L1: ALL ABOARD — simultaneous plates → latch gate → run to exit
   {
-    id:1, name:"All Aboard", timeLimit:40, accentColor:"#6bcb77",
-    desc:"Everyone stand on a pressure plate at the same time!",
-    hint:"Spread out — one player per plate!",
+    id:1, name:"All Aboard", timeLimit:50, accentColor:"#6bcb77",
+    desc:"Everyone stand on a plate AT THE SAME TIME to open the exit!",
+    hint:"All plates held simultaneously latches the gate open — then sprint to EXIT!",
     walls:[
       {x:0,y:0,w:800,h:20},{x:0,y:480,w:800,h:20},{x:0,y:0,w:20,h:500},{x:780,y:0,w:20,h:500},
-      {x:220,y:20,w:20,h:160},{x:220,y:320,w:20,h:160},{x:560,y:20,w:20,h:160},{x:560,y:320,w:20,h:160}
+      {x:520,y:20,w:20,h:160},{x:520,y:340,w:20,h:140}
     ],
-    spawns:[{x:80,y:180},{x:80,y:250},{x:80,y:320},{x:120,y:180},{x:120,y:250},{x:120,y:320},{x:80,y:140},{x:120,y:140}],
+    spawns:[{x:80,y:180},{x:80,y:260},{x:130,y:180},{x:130,y:260},{x:80,y:130},{x:130,y:130},{x:80,y:350},{x:130,y:350}],
     objects:[
-      {type:"plate",id:"p1",x:300,y:160},{type:"plate",id:"p2",x:380,y:160},{type:"plate",id:"p3",x:460,y:160},
-      {type:"plate",id:"p4",x:300,y:260},{type:"plate",id:"p5",x:380,y:260},{type:"plate",id:"p6",x:460,y:260},
-      {type:"plate",id:"p7",x:300,y:360},{type:"plate",id:"p8",x:380,y:360},
-      {type:"goal",id:"goal",x:600,y:170,w:160,h:150,label:"EXIT"},
-      {type:"gate",id:"g1",x:560,y:170,w:20,h:150,openWhen:["p1","p2","p3","p4","p5","p6","p7","p8"],needAll:true}
-    ],
-    winCondition:{type:"plates-all",targets:["p1","p2","p3","p4","p5","p6","p7","p8"]}
-  },
-  {
-    id:2, name:"Box It Up", timeLimit:55, accentColor:"#4d96ff",
-    desc:"Push the box to the goal together!",
-    hint:"Surround the box on multiple sides to steer it!",
-    walls:[
-      {x:0,y:0,w:800,h:20},{x:0,y:480,w:800,h:20},{x:0,y:0,w:20,h:500},{x:780,y:0,w:20,h:500},
-      {x:200,y:20,w:20,h:200},{x:200,y:300,w:20,h:180},{x:420,y:120,w:20,h:260},{x:560,y:20,w:20,h:180},{x:560,y:300,w:20,h:180}
-    ],
-    spawns:[{x:80,y:180},{x:80,y:260},{x:110,y:180},{x:110,y:260},{x:80,y:140},{x:110,y:140},{x:80,y:320},{x:110,y:320}],
-    objects:[
-      {type:"box",id:"box1",x:295,y:215,w:42,h:42,color:"#ffd93d"},
-      {type:"goal",id:"goal",x:600,y:185,w:160,h:130,label:"GOAL"}
-    ],
-    winCondition:{type:"box-at-goal",boxId:"box1",goalId:"goal"}
-  },
-  {
-    id:3, name:"Don't Touch Red", timeLimit:45, accentColor:"#ff6b6b",
-    desc:"Get everyone to the exit — don't step on red tiles!",
-    hint:"If ANYONE touches red, everyone restarts!",
-    walls:[
-      {x:0,y:0,w:800,h:20},{x:0,y:480,w:800,h:20},{x:0,y:0,w:20,h:500},{x:780,y:0,w:20,h:500},
-      {x:160,y:20,w:20,h:180},{x:160,y:300,w:20,h:180},{x:300,y:100,w:20,h:300},
-      {x:460,y:20,w:20,h:200},{x:460,y:320,w:20,h:160},{x:600,y:100,w:20,h:300}
-    ],
-    spawns:[{x:80,y:200},{x:80,y:260},{x:80,y:160},{x:80,y:310},{x:110,y:200},{x:110,y:260},{x:110,y:160},{x:110,y:310}],
-    objects:[
-      {type:"danger",id:"d1",x:180,y:180,w:100,h:100},
-      {type:"danger",id:"d2",x:320,y:80,w:100,h:100},
-      {type:"danger",id:"d3",x:320,y:300,w:100,h:100},
-      {type:"danger",id:"d4",x:480,y:200,w:100,h:100},
-      {type:"danger",id:"d5",x:620,y:120,w:80,h:100},
-      {type:"danger",id:"d6",x:620,y:290,w:80,h:100},
-      {type:"goal",id:"goal",x:630,y:200,w:130,h:100,label:"EXIT"}
+      {type:"plate",id:"p1",x:220,y:155},{type:"plate",id:"p2",x:330,y:155},
+      {type:"plate",id:"p3",x:220,y:250},{type:"plate",id:"p4",x:330,y:250},
+      {type:"plate",id:"p5",x:220,y:345},{type:"plate",id:"p6",x:330,y:345},
+      {type:"plate",id:"p7",x:430,y:155},{type:"plate",id:"p8",x:430,y:345},
+      {type:"gate",id:"g1",x:520,y:180,w:20,h:160,openWhen:["p1","p2","p3","p4","p5","p6","p7","p8"],latch:true},
+      {type:"goal",id:"goal",x:560,y:80,w:200,h:340,label:"EXIT"}
     ],
     winCondition:{type:"all-at-goal",goalId:"goal"}
   },
+
+  // L2: WEIGHT BRIDGE — push boxes onto weight pads (NEW mechanic)
   {
-    id:4, name:"Chain Reaction", timeLimit:55, accentColor:"#c77dff",
-    desc:"Hit the switches in order: 1 → 2 → 3 → 4!",
-    hint:"Wrong order resets everything — communicate!",
+    id:2, name:"Weight Bridge", timeLimit:65, accentColor:"#4d96ff",
+    desc:"Push boxes onto the WEIGHT PADS to open the bridges!",
+    hint:"Boxes activate weight pads — standing on them yourself won't work!",
     walls:[
       {x:0,y:0,w:800,h:20},{x:0,y:480,w:800,h:20},{x:0,y:0,w:20,h:500},{x:780,y:0,w:20,h:500},
-      {x:200,y:20,w:20,h:190},{x:200,y:290,w:20,h:190}
+      {x:350,y:20,w:20,h:170},{x:350,y:310,w:20,h:170},
+      {x:580,y:20,w:20,h:170},{x:580,y:310,w:20,h:170}
     ],
-    spawns:[{x:80,y:180},{x:80,y:260},{x:80,y:140},{x:80,y:320},{x:110,y:180},{x:110,y:260},{x:110,y:140},{x:110,y:320}],
+    spawns:[{x:80,y:200},{x:80,y:280},{x:140,y:200},{x:140,y:280},{x:80,y:140},{x:140,y:140},{x:80,y:360},{x:140,y:360}],
     objects:[
-      {type:"switch",id:"sw1",x:280,y:180,order:1,label:"1"},{type:"switch",id:"sw2",x:280,y:310,order:2,label:"2"},
-      {type:"gate",id:"gA",x:400,y:20,w:20,h:460,openWhen:["sw1","sw2"]},
-      {type:"switch",id:"sw3",x:480,y:180,order:3,label:"3"},{type:"switch",id:"sw4",x:480,y:310,order:4,label:"4"},
-      {type:"gate",id:"gB",x:600,y:20,w:20,h:460,openWhen:["sw1","sw2","sw3","sw4"]},
-      {type:"goal",id:"goal",x:620,y:185,w:140,h:130,label:"EXIT"}
+      {type:"box",id:"box1",x:148,y:186,w:42,h:42,color:"#4d96ff"},
+      {type:"box",id:"box2",x:210,y:256,w:42,h:42,color:"#4d96ff"},
+      {type:"weightpad",id:"wp1",x:258,y:166,w:44,h:44},
+      {type:"weightpad",id:"wp2",x:258,y:266,w:44,h:44},
+      {type:"gate",id:"gA",x:350,y:190,w:20,h:120,openWhen:["wp1","wp2"],latch:true},
+      {type:"box",id:"box3",x:398,y:186,w:42,h:42,color:"#c77dff"},
+      {type:"box",id:"box4",x:460,y:256,w:42,h:42,color:"#c77dff"},
+      {type:"weightpad",id:"wp3",x:498,y:166,w:44,h:44},
+      {type:"weightpad",id:"wp4",x:498,y:266,w:44,h:44},
+      {type:"gate",id:"gB",x:580,y:190,w:20,h:120,openWhen:["wp3","wp4"],latch:true},
+      {type:"goal",id:"goal",x:612,y:100,w:148,h:280,label:"EXIT"}
+    ],
+    winCondition:{type:"all-at-goal",goalId:"goal"}
+  },
+
+  // L3: FLASH SYNC — timed switches all active simultaneously (NEW mechanic)
+  {
+    id:3, name:"Flash Sync", timeLimit:70, accentColor:"#ffd93d",
+    desc:"Hit ALL flash switches within the same 5-second window!",
+    hint:"One player per switch. Count down together and press E at the same time!",
+    walls:[
+      {x:0,y:0,w:800,h:20},{x:0,y:480,w:800,h:20},{x:0,y:0,w:20,h:500},{x:780,y:0,w:20,h:500},
+      {x:520,y:20,w:20,h:160},{x:520,y:340,w:20,h:140}
+    ],
+    spawns:[{x:80,y:180},{x:80,y:300},{x:130,y:180},{x:130,y:300},{x:80,y:130},{x:130,y:130},{x:80,y:370},{x:130,y:370}],
+    objects:[
+      {type:"tswitch",id:"ts1",x:185,y:155,activeFor:5,label:"⚡"},
+      {type:"tswitch",id:"ts2",x:185,y:335,activeFor:5,label:"⚡"},
+      {type:"tswitch",id:"ts3",x:385,y:155,activeFor:5,label:"⚡"},
+      {type:"tswitch",id:"ts4",x:385,y:335,activeFor:5,label:"⚡"},
+      {type:"gate",id:"gSync",x:520,y:180,w:20,h:160,openWhen:["ts1","ts2","ts3","ts4"],latch:true},
+      {type:"goal",id:"goal",x:560,y:80,w:200,h:340,label:"EXIT"}
+    ],
+    winCondition:{type:"all-at-goal",goalId:"goal"}
+  },
+
+  // L4: FREEZE & FREE — sacrifice lock + release switch (NEW mechanic)
+  {
+    id:4, name:"Freeze & Free", timeLimit:75, accentColor:"#c77dff",
+    desc:"One player stands on LOCK to open the bridge — teammates must RELEASE them!",
+    hint:"Step on LOCK to open gate. Teammates cross and hit RELEASE. Then all reach EXIT!",
+    walls:[
+      {x:0,y:0,w:800,h:20},{x:0,y:480,w:800,h:20},{x:0,y:0,w:20,h:500},{x:780,y:0,w:20,h:500},
+      {x:280,y:20,w:20,h:160},{x:280,y:320,w:20,h:160},
+      {x:540,y:20,w:20,h:160},{x:540,y:320,w:20,h:160}
+    ],
+    spawns:[{x:90,y:180},{x:90,y:300},{x:140,y:180},{x:140,y:300},{x:90,y:130},{x:140,y:130},{x:90,y:360},{x:140,y:360}],
+    objects:[
+      {type:"lockspot",id:"lock1",x:185,y:240},
+      {type:"gate",id:"gBridge",x:280,y:180,w:20,h:140,openWhen:["lock1"],latch:true},
+      {type:"releaseswitch",id:"rel1",x:420,y:240,releaseTarget:"lock1"},
+      {type:"gate",id:"gReturn",x:540,y:180,w:20,h:140,openWhen:["rel1"],latch:true},
+      {type:"goal",id:"goal",x:575,y:100,w:185,h:280,label:"EXIT"}
+    ],
+    winCondition:{type:"all-at-goal",goalId:"goal"}
+  },
+
+  // L5: CHAIN REACTION — ordered switches, no dead-ends
+  {
+    id:5, name:"Chain Reaction", timeLimit:60, accentColor:"#ff6b6b",
+    desc:"Hit switches in order: 1 → 2 → 3 → 4. Wrong order resets all!",
+    hint:"Spread out first — assign each player a number, then hit on cue!",
+    walls:[
+      {x:0,y:0,w:800,h:20},{x:0,y:480,w:800,h:20},{x:0,y:0,w:20,h:500},{x:780,y:0,w:20,h:500},
+      {x:400,y:20,w:20,h:180},{x:400,y:300,w:20,h:180}
+    ],
+    spawns:[{x:80,y:180},{x:80,y:300},{x:130,y:180},{x:130,y:300},{x:80,y:130},{x:130,y:130},{x:80,y:360},{x:130,y:360}],
+    objects:[
+      {type:"switch",id:"sw1",x:195,y:160,order:1,label:"1"},
+      {type:"switch",id:"sw2",x:320,y:160,order:2,label:"2"},
+      {type:"switch",id:"sw3",x:195,y:320,order:3,label:"3"},
+      {type:"switch",id:"sw4",x:320,y:320,order:4,label:"4"},
+      {type:"gate",id:"gChain",x:400,y:200,w:20,h:100,openWhen:["sw1","sw2","sw3","sw4"],latch:true},
+      {type:"goal",id:"goal",x:435,y:60,w:325,h:360,label:"EXIT"}
     ],
     winCondition:{type:"sequence",sequence:["sw1","sw2","sw3","sw4"]}
   },
+
+  // L6: COLOR MAZE — navigate to your matching color zone
   {
-    id:5, name:"Color Sort", timeLimit:40, accentColor:"#ffd93d",
-    desc:"Find your color zone and stand in it!",
-    hint:"Check your color on the sidebar, then find your matching zone!",
+    id:6, name:"Color Maze", timeLimit:55, accentColor:"#06d6a0",
+    desc:"Navigate the maze to YOUR color zone — check the sidebar!",
+    hint:"Your color is shown in the sidebar. Find your matching zone and stand in it!",
     walls:[
       {x:0,y:0,w:800,h:20},{x:0,y:480,w:800,h:20},{x:0,y:0,w:20,h:500},{x:780,y:0,w:20,h:500},
-      {x:360,y:20,w:20,h:200},{x:360,y:320,w:20,h:160}
+      {x:220,y:20,w:20,h:130},{x:220,y:230,w:20,h:130},{x:220,y:430,w:20,h:50},
+      {x:440,y:110,w:20,h:120},{x:440,y:310,w:20,h:120},
+      {x:650,y:60,w:20,h:120},{x:650,y:290,w:20,h:130}
     ],
-    spawns:[{x:100,y:200},{x:100,y:270},{x:140,y:200},{x:140,y:270},{x:100,y:150},{x:140,y:150},{x:100,y:340},{x:140,y:340}],
+    spawns:[{x:90,y:180},{x:90,y:280},{x:130,y:180},{x:130,y:280},{x:90,y:130},{x:130,y:130},{x:90,y:360},{x:130,y:360}],
     objects:[
-      {type:"colorzone",id:"cz-red",   x:400,y:30, w:170,h:110,color:"#ff6b6b",pcolor:"red"},
-      {type:"colorzone",id:"cz-blue",  x:590,y:30, w:170,h:110,color:"#4d96ff",pcolor:"blue"},
-      {type:"colorzone",id:"cz-green", x:400,y:160,w:170,h:110,color:"#6bcb77",pcolor:"green"},
-      {type:"colorzone",id:"cz-yellow",x:590,y:160,w:170,h:110,color:"#ffd93d",pcolor:"yellow"},
-      {type:"colorzone",id:"cz-purple",x:400,y:290,w:170,h:90, color:"#c77dff",pcolor:"purple"},
-      {type:"colorzone",id:"cz-orange",x:590,y:290,w:170,h:90, color:"#f77f00",pcolor:"orange"},
-      {type:"colorzone",id:"cz-pink",  x:400,y:400,w:170,h:75, color:"#ff85a1",pcolor:"pink"},
-      {type:"colorzone",id:"cz-cyan",  x:590,y:400,w:170,h:75, color:"#06d6a0",pcolor:"cyan"}
+      {type:"colorzone",id:"cz-red",   x:245,y:25, w:165,h:105,color:"#ff6b6b",pcolor:"red"},
+      {type:"colorzone",id:"cz-blue",  x:460,y:25, w:165,h:95, color:"#4d96ff",pcolor:"blue"},
+      {type:"colorzone",id:"cz-green", x:670,y:25, w:100,h:125,color:"#6bcb77",pcolor:"green"},
+      {type:"colorzone",id:"cz-yellow",x:245,y:385,w:165,h:85, color:"#ffd93d",pcolor:"yellow"},
+      {type:"colorzone",id:"cz-purple",x:460,y:385,w:165,h:85, color:"#c77dff",pcolor:"purple"},
+      {type:"colorzone",id:"cz-orange",x:670,y:300,w:100,h:85, color:"#f77f00",pcolor:"orange"},
+      {type:"colorzone",id:"cz-pink",  x:245,y:195,w:165,h:105,color:"#ff85a1",pcolor:"pink"},
+      {type:"colorzone",id:"cz-cyan",  x:670,y:155,w:100,h:115,color:"#06d6a0",pcolor:"cyan"}
     ],
     winCondition:{type:"colorsort"}
   },
+
+  // L7: PRESSURE PATH — hold plates, gates latch, all swap through (FIXED wall/gate alignment)
   {
-    id:6, name:"Timed Gates", timeLimit:50, accentColor:"#06d6a0",
-    desc:"Gates open and close on a timer — everyone pass through!",
-    hint:"Watch the timing and go in groups when the gate is open!",
+    id:7, name:"Pressure Path", timeLimit:70, accentColor:"#f77f00",
+    desc:"Hold plates to latch the gates open — then everyone swaps through!",
+    hint:"Some hold plates while others run through. Gates stay open once latched!",
     walls:[
       {x:0,y:0,w:800,h:20},{x:0,y:480,w:800,h:20},{x:0,y:0,w:20,h:500},{x:780,y:0,w:20,h:500},
-      {x:220,y:20,w:20,h:140},{x:220,y:340,w:20,h:140},
-      {x:430,y:20,w:20,h:120},{x:430,y:200,w:20,h:100},{x:430,y:380,w:20,h:100},
-      {x:610,y:20,w:20,h:160},{x:610,y:320,w:20,h:160}
+      {x:270,y:20,w:20,h:180},{x:270,y:300,w:20,h:180},
+      {x:530,y:20,w:20,h:180},{x:530,y:300,w:20,h:180}
     ],
-    spawns:[{x:80,y:200},{x:80,y:260},{x:110,y:200},{x:110,y:260},{x:80,y:160},{x:110,y:160},{x:80,y:320},{x:110,y:320}],
+    spawns:[{x:85,y:180},{x:85,y:280},{x:135,y:180},{x:135,y:280},{x:85,y:130},{x:135,y:130},{x:85,y:360},{x:135,y:360}],
     objects:[
-      {type:"timedgate",id:"tg1",x:220,y:160,w:20,h:180,openFor:3.5,closedFor:3.5,phase:0},
-      {type:"timedgate",id:"tg2",x:430,y:120,w:20,h:80, openFor:2.5,closedFor:4,  phase:1.5},
-      {type:"timedgate",id:"tg3",x:430,y:300,w:20,h:80, openFor:2.5,closedFor:4,  phase:1.5},
-      {type:"timedgate",id:"tg4",x:610,y:180,w:20,h:140,openFor:3,  closedFor:3,  phase:0.8},
-      {type:"goal",id:"goal",x:640,y:185,w:120,h:130,label:"EXIT"}
+      {type:"plate",id:"pp1",x:175,y:175},{type:"plate",id:"pp2",x:175,y:325},
+      {type:"gate",id:"gg1",x:270,y:200,w:20,h:100,openWhen:["pp1","pp2"],latch:true},
+      {type:"plate",id:"pp3",x:405,y:175},{type:"plate",id:"pp4",x:405,y:325},
+      {type:"gate",id:"gg2",x:530,y:200,w:20,h:100,openWhen:["pp3","pp4"],latch:true},
+      {type:"goal",id:"goal",x:565,y:80,w:195,h:340,label:"EXIT"}
     ],
     winCondition:{type:"all-at-goal",goalId:"goal"}
   },
+
+  // L8: CARRY TOGETHER — heavy box needs 2+ carriers, place on weight pad to unlock exit
   {
-    id:7, name:"Pressure Path", timeLimit:60, accentColor:"#f77f00",
-    desc:"Hold plates to open gates for teammates!",
-    hint:"Split up — some hold plates, others run through the gates!",
+    id:8, name:"Carry Together", timeLimit:70, accentColor:"#ff85a1",
+    desc:"TWO players carry the heavy box onto the weight pad to open the exit!",
+    hint:"Press E near the box with 2+ people touching it. Carry it onto the weight pad together!",
     walls:[
       {x:0,y:0,w:800,h:20},{x:0,y:480,w:800,h:20},{x:0,y:0,w:20,h:500},{x:780,y:0,w:20,h:500},
-      {x:200,y:20,w:20,h:180},{x:200,y:300,w:20,h:180},{x:420,y:20,w:20,h:460},{x:580,y:100,w:20,h:300}
+      {x:280,y:20,w:20,h:160},{x:280,y:340,w:20,h:140},
+      {x:530,y:20,w:20,h:160},{x:530,y:340,w:20,h:140}
     ],
-    spawns:[{x:80,y:180},{x:80,y:260},{x:110,y:180},{x:110,y:260},{x:80,y:140},{x:110,y:140},{x:80,y:320},{x:110,y:320}],
+    spawns:[{x:85,y:180},{x:85,y:280},{x:135,y:180},{x:135,y:280},{x:85,y:130},{x:135,y:130},{x:85,y:360},{x:135,y:360}],
     objects:[
-      {type:"plate",id:"pp1",x:150,y:160},{type:"plate",id:"pp2",x:150,y:340},
-      {type:"gate",id:"gg1",x:180,y:180,w:20,h:140,openWhen:["pp1","pp2"]},
-      {type:"plate",id:"pp3",x:330,y:160},{type:"plate",id:"pp4",x:330,y:340},
-      {type:"gate",id:"gg2",x:400,y:180,w:20,h:140,openWhen:["pp3","pp4"]},
-      {type:"goal",id:"goal",x:610,y:170,w:150,h:160,label:"EXIT"}
+      {type:"heavybox",id:"hb1",x:160,y:214,w:50,h:50,color:"#f77f00",need:2},
+      {type:"weightpad",id:"hwp",x:380,y:214,w:54,h:54},
+      {type:"gate",id:"hgate",x:530,y:180,w:20,h:160,openWhen:["hwp"],latch:true},
+      {type:"goal",id:"goal",x:565,y:80,w:195,h:340,label:"EXIT"}
     ],
     winCondition:{type:"all-at-goal",goalId:"goal"}
   },
+
+  // L9: MIRROR MADNESS — half mirrored controls, plates require cross-team coordination
   {
-    id:8, name:"Carry Together", timeLimit:65, accentColor:"#ff85a1",
-    desc:"Two players must BOTH grab the heavy box and carry it!",
-    hint:"Press Space/E near the box with 2 people touching it at the same time!",
+    id:9, name:"Mirror Madness", timeLimit:65, accentColor:"#c77dff",
+    desc:"Half the team has MIRRORED left/right controls! Coordinate across the divide!",
+    hint:"Mirrored players (↔) press LEFT to go RIGHT. Use them to hold far-side plates!",
     walls:[
       {x:0,y:0,w:800,h:20},{x:0,y:480,w:800,h:20},{x:0,y:0,w:20,h:500},{x:780,y:0,w:20,h:500},
-      {x:240,y:20,w:20,h:180},{x:240,y:300,w:20,h:180},{x:520,y:20,w:20,h:180},{x:520,y:300,w:20,h:180}
+      {x:265,y:20,w:20,h:180},{x:265,y:300,w:20,h:180},
+      {x:530,y:20,w:20,h:180},{x:530,y:300,w:20,h:180}
     ],
-    spawns:[{x:80,y:180},{x:80,y:260},{x:110,y:180},{x:110,y:260},{x:80,y:140},{x:110,y:140},{x:80,y:320},{x:110,y:320}],
+    spawns:[{x:85,y:180},{x:85,y:280},{x:135,y:180},{x:135,y:280},{x:85,y:130},{x:135,y:130},{x:85,y:360},{x:135,y:360}],
     objects:[
-      {type:"heavybox",id:"hb1",x:315,y:215,w:50,h:50,color:"#f77f00",need:2},
-      {type:"goal",id:"goal",x:570,y:175,w:180,h:150,label:"GOAL"}
-    ],
-    winCondition:{type:"box-at-goal",boxId:"hb1",goalId:"goal"}
-  },
-  {
-    id:9, name:"Mirror Madness", timeLimit:60, accentColor:"#c77dff",
-    desc:"Half the players have MIRRORED left/right controls!",
-    hint:"Players 5-8 are mirrored! They need to think backwards!",
-    walls:[
-      {x:0,y:0,w:800,h:20},{x:0,y:480,w:800,h:20},{x:0,y:0,w:20,h:500},{x:780,y:0,w:20,h:500},
-      {x:200,y:20,w:20,h:180},{x:200,y:300,w:20,h:180},
-      {x:380,y:80,w:20,h:340},{x:560,y:20,w:20,h:200},{x:560,y:320,w:20,h:160}
-    ],
-    spawns:[{x:80,y:180},{x:80,y:260},{x:110,y:180},{x:110,y:260},{x:80,y:140},{x:110,y:140},{x:80,y:320},{x:110,y:320}],
-    objects:[
-      {type:"plate",id:"mp1",x:150,y:200},{type:"plate",id:"mp2",x:150,y:290},
-      {type:"gate",id:"mg1",x:180,y:220,w:20,h:100,openWhen:["mp1","mp2"]},
-      {type:"plate",id:"mp3",x:290,y:200},{type:"plate",id:"mp4",x:290,y:290},
-      {type:"gate",id:"mg2",x:360,y:180,w:20,h:140,openWhen:["mp1","mp2","mp3","mp4"]},
-      {type:"danger",id:"md1",x:400,y:100,w:100,h:80},
-      {type:"danger",id:"md2",x:400,y:320,w:100,h:80},
-      {type:"goal",id:"goal",x:590,y:180,w:170,h:140,label:"EXIT"}
+      {type:"plate",id:"mp1",x:165,y:175},{type:"plate",id:"mp2",x:165,y:325},
+      {type:"gate",id:"mg1",x:265,y:200,w:20,h:100,openWhen:["mp1","mp2"],latch:true},
+      {type:"plate",id:"mp3",x:400,y:175},{type:"plate",id:"mp4",x:400,y:325},
+      {type:"gate",id:"mg2",x:530,y:200,w:20,h:100,openWhen:["mp3","mp4"],latch:true},
+      {type:"goal",id:"goal",x:565,y:80,w:195,h:340,label:"EXIT"}
     ],
     specialRule:"mirror-half",
     winCondition:{type:"all-at-goal",goalId:"goal"}
   },
+
+  // L10: THE FINAL PUSH — 3-zone gauntlet: flash sync → weight bridge → pressure path
   {
-    id:10, name:"The Final Push", timeLimit:90, accentColor:"#ffd93d",
-    desc:"All mechanics combined — work together!",
-    hint:"Split into groups: some hold plates, some push boxes, some hit switches!",
+    id:10, name:"The Final Push", timeLimit:100, accentColor:"#ffd93d",
+    desc:"Three zones — flash switches, weight pads, then pressure plates. All to EXIT!",
+    hint:"Zone 1: hit both ⚡ together. Zone 2: push boxes on pads. Zone 3: hold plates. Then run!",
     walls:[
       {x:0,y:0,w:800,h:20},{x:0,y:480,w:800,h:20},{x:0,y:0,w:20,h:500},{x:780,y:0,w:20,h:500},
-      {x:200,y:20,w:20,h:180},{x:200,y:300,w:20,h:180},{x:380,y:20,w:20,h:460},{x:560,y:100,w:20,h:180},{x:560,y:380,w:20,h:100}
+      {x:220,y:20,w:20,h:180},{x:220,y:300,w:20,h:180},
+      {x:440,y:20,w:20,h:180},{x:440,y:300,w:20,h:180},
+      {x:640,y:20,w:20,h:180},{x:640,y:300,w:20,h:180}
     ],
-    spawns:[{x:80,y:180},{x:80,y:260},{x:110,y:180},{x:110,y:260},{x:80,y:140},{x:110,y:140},{x:80,y:320},{x:110,y:320}],
+    spawns:[{x:80,y:180},{x:80,y:280},{x:120,y:180},{x:120,y:280},{x:80,y:130},{x:120,y:130},{x:80,y:360},{x:120,y:360}],
     objects:[
-      {type:"plate",id:"tp1",x:120,y:160},{type:"plate",id:"tp2",x:120,y:330},
-      {type:"gate",id:"tg1",x:180,y:200,w:20,h:120,openWhen:["tp1","tp2"]},
-      {type:"box",id:"tb1",x:265,y:215,w:42,h:42,color:"#ffd93d"},
-      {type:"plate",id:"tp3",x:330,y:240},
-      {type:"gate",id:"tg2",x:360,y:200,w:20,h:100,openWhen:["tp3"]},
-      {type:"danger",id:"td1",x:400,y:80,w:80,h:80},{type:"danger",id:"td2",x:400,y:340,w:80,h:80},
-      {type:"switch",id:"tsw1",x:475,y:200,order:1,label:"A"},{type:"switch",id:"tsw2",x:475,y:310,order:2,label:"B"},
-      {type:"gate",id:"tg3",x:540,y:200,w:20,h:100,openWhen:["tsw1","tsw2"]},
-      {type:"goal",id:"goal",x:590,y:175,w:170,h:150,label:"FINISH"}
+      {type:"tswitch",id:"fs1",x:130,y:175,activeFor:6,label:"⚡"},
+      {type:"tswitch",id:"fs2",x:130,y:325,activeFor:6,label:"⚡"},
+      {type:"gate",id:"fg1",x:220,y:200,w:20,h:100,openWhen:["fs1","fs2"],latch:true},
+
+      {type:"box",id:"fb1",x:258,y:186,w:40,h:40,color:"#4d96ff"},
+      {type:"box",id:"fb2",x:318,y:256,w:40,h:40,color:"#4d96ff"},
+      {type:"weightpad",id:"fwp1",x:358,y:168,w:42,h:42},
+      {type:"weightpad",id:"fwp2",x:358,y:268,w:42,h:42},
+      {type:"gate",id:"fg2",x:440,y:200,w:20,h:100,openWhen:["fwp1","fwp2"],latch:true},
+
+      {type:"plate",id:"fp1",x:540,y:175},{type:"plate",id:"fp2",x:540,y:325},
+      {type:"gate",id:"fg3",x:640,y:200,w:20,h:100,openWhen:["fp1","fp2"],latch:true},
+
+      {type:"goal",id:"goal",x:672,y:80,w:108,h:340,label:"EXIT"}
     ],
     winCondition:{type:"all-at-goal",goalId:"goal"}
   }
@@ -611,7 +650,7 @@ function addPlayer(id, name, color) {
     dead:false, celebrating:false,
     isCarrying:null, moving:false,
     facing:"right", atGoal:false,
-    mirrored:false
+    mirrored:false, locked:false
   };
 }
 
@@ -644,7 +683,7 @@ function loadLevelData(lvl) {
     p.x=sp.x; p.y=sp.y;
     p.dead=false; p.celebrating=false;
     p.isCarrying=null; p.moving=false;
-    p.facing="right"; p.atGoal=false;
+    p.facing="right"; p.atGoal=false; p.locked=false;
     p.mirrored = mirrorHalf && si > Math.ceil(ids.length/2);
   }
 }
@@ -689,6 +728,14 @@ function simTick() {
     }
   }
 
+  // tswitch countdown (NEW)
+  for(const obj of S.objects) {
+    if(obj.type==="tswitch" && obj.activated) {
+      obj._activeTicks = (obj._activeTicks||0) - 1;
+      if(obj._activeTicks <= 0) { obj.activated=false; obj._activeTicks=0; }
+    }
+  }
+
   // pressure plates
   for(const obj of S.objects) if(obj.type==="plate") obj.active=false;
   for(const [,p] of Object.entries(S.players)) {
@@ -698,10 +745,36 @@ function simTick() {
     }
   }
 
+  // weight pads: active only when a box center is inside (NEW)
+  for(const obj of S.objects) {
+    if(obj.type==="weightpad") {
+      obj.active = false;
+      for(const box of S.objects) {
+        if(box.type==="box"||box.type==="heavybox") {
+          const bx=box.x+box.w/2, by=box.y+box.h/2;
+          if(bx>obj.x&&bx<obj.x+obj.w&&by>obj.y&&by<obj.y+obj.h) { obj.active=true; break; }
+        }
+      }
+    }
+  }
+
+  // lockspot: lock first player who steps on it (NEW)
+  for(const obj of S.objects) {
+    if(obj.type==="lockspot" && !obj.lockedPlayer) {
+      for(const [id,p] of Object.entries(S.players)) {
+        if(!p.dead && !p.locked && circleOnPlate(p,obj)) {
+          obj.lockedPlayer=id; obj.active=true; p.locked=true;
+          addChat("",`🔒 ${p.name} is frozen on the LOCK pad!`,false,true);
+          break;
+        }
+      }
+    }
+  }
+
   // gate open states
   for(const obj of S.objects) {
     if(obj.type==="gate") {
-      if(obj._latched) continue; // latch: stays open once triggered
+      if(obj._latched) continue;
       const nowOpen = (obj.openWhen||[]).every(pid => {
         const po = S.objects.find(o=>o.id===pid);
         return po && (po.active||po.activated);
@@ -753,6 +826,7 @@ function receiveInput(id, keys) {
 
 // ── PHYSICS ────────────────────────────────────────────────────
 function movePlayer(player, inp, id) {
+  if(player.locked) { if(inp.actionJustPressed) doInteract(id,player); return; }
   let dx=0, dy=0;
   const L = player.mirrored ? inp.right : inp.left;
   const R = player.mirrored ? inp.left  : inp.right;
@@ -829,6 +903,34 @@ function pushBox(player, box) {
   }
 }
 function doInteract(id, player) {
+  // tswitch (NEW) — press E to activate for N seconds
+  for(const obj of S.objects) {
+    if(obj.type!=="tswitch") continue;
+    if(Math.hypot(player.x-obj.x,player.y-obj.y) < INTERACT_R) {
+      obj.activated=true;
+      obj._activeTicks=Math.round((obj.activeFor||5)*SIM_FPS);
+      addChat("",`⚡ ${player.name} hit a flash switch! (${obj.activeFor||5}s)`,false,true);
+      return;
+    }
+  }
+  // releaseswitch (NEW) — press E to free the locked player
+  for(const obj of S.objects) {
+    if(obj.type!=="releaseswitch"||obj.activated) continue;
+    if(Math.hypot(player.x-obj.x,player.y-obj.y) < INTERACT_R) {
+      obj.activated=true;
+      for(const lock of S.objects) {
+        if(lock.type==="lockspot"&&lock.id===obj.releaseTarget) {
+          const lockedId=lock.lockedPlayer;
+          if(lockedId&&S.players[lockedId]) {
+            S.players[lockedId].locked=false;
+            addChat("",`🔓 ${S.players[lockedId].name} has been freed!`,false,true);
+          }
+          lock.lockedPlayer=null; lock.active=false;
+        }
+      }
+      return;
+    }
+  }
   // sequence switches
   for(const obj of S.objects) {
     if(obj.type!=="switch"||obj.activated) continue;
@@ -870,7 +972,10 @@ function playerInRect(p, r) {
 }
 function killPlayer(id, p) {
   if(p.dead) return;
-  p.dead=true;
+  p.dead=true; p.locked=false;
+  for(const obj of S.objects) {
+    if(obj.type==="lockspot"&&obj.lockedPlayer===id) { obj.lockedPlayer=null; obj.active=false; }
+  }
   addChat("",`💀 ${p.name} hit a hazard!`,false,true);
   setTimeout(()=>{ if(S.phase==="playing") failLevel("A player was eliminated!"); },500);
 }
@@ -896,9 +1001,11 @@ function checkWin() {
     }
     case "sequence":
       return (wc.sequence||[]).every(id=>S.seqProgress.includes(id));
-    case "colorsort":
-      const zones=S.objects.filter(o=>o.type==="colorzone");
+    case "colorsort":{
+      const playerColors=new Set(alive.map(p=>p.color));
+      const zones=S.objects.filter(o=>o.type==="colorzone"&&playerColors.has(o.pcolor));
       return zones.length>0&&zones.every(z=>z.allCorrect);
+    }
     default: return false;
   }
 }
@@ -971,55 +1078,76 @@ function adaptLevel(lvl, n) {
   const level = JSON.parse(JSON.stringify(lvl));
   const count = Math.max(1, Math.min(n, 8));
 
-  // Level 1 — one pressure plate per player
+  // L1 — one pressure plate per player, latch gate
   if (level.id === 1) {
     const pos = [
-      {x:300,y:160},{x:400,y:160},{x:500,y:160},
-      {x:300,y:260},{x:400,y:260},{x:500,y:260},
-      {x:300,y:360},{x:400,y:360}
+      {x:220,y:155},{x:330,y:155},{x:430,y:155},
+      {x:220,y:250},{x:330,y:250},{x:430,y:250},
+      {x:220,y:345},{x:430,y:345}
     ];
     const plates = pos.slice(0, count).map((p,i) => ({
-      type:"plate", id:`p${i+1}`, x:p.x, y:p.y, label:`${i+1}`
+      type:"plate", id:`p${i+1}`, x:p.x, y:p.y
     }));
     const ids = plates.map(p => p.id);
     level.objects = [
       ...plates,
-      {type:"goal", id:"goal", x:600, y:170, w:160, h:150, label:"EXIT"},
-      {type:"gate", id:"g1",   x:560, y:170, w:20,  h:150, openWhen:ids}
+      {type:"gate", id:"g1", x:520, y:180, w:20, h:160, openWhen:ids, latch:true},
+      {type:"goal", id:"goal", x:560, y:80, w:200, h:340, label:"EXIT"}
     ];
-    level.winCondition = {type:"plates-all", targets:ids};
-    level.desc = `${count} player${count>1?"s":""} — each stand on your own plate!`;
-    level.hint = `${count} plate${count>1?"s":""} for ${count} player${count>1?"s":""}. One per plate!`;
+    level.winCondition = {type:"all-at-goal", goalId:"goal"};
+    level.desc = `${count} player${count>1?"s":""} — all stand on your plate simultaneously!`;
+    level.hint = `All ${count} plates held at once latches the gate open. Sprint to EXIT!`;
     return level;
   }
 
-  // Level 5 — only show color zones that match players in the room
-  if (level.id === 5) {
+  // L2 — reduce to 1 weight-pad pair for 2 players
+  if (level.id === 2 && count <= 2) {
+    level.objects = [
+      {type:"box",id:"box1",x:148,y:210,w:42,h:42,color:"#4d96ff"},
+      {type:"weightpad",id:"wp1",x:258,y:208,w:44,h:44},
+      {type:"gate",id:"gA",x:350,y:190,w:20,h:120,openWhen:["wp1"],latch:true},
+      {type:"box",id:"box2",x:398,y:210,w:42,h:42,color:"#c77dff"},
+      {type:"weightpad",id:"wp2",x:498,y:208,w:44,h:44},
+      {type:"gate",id:"gB",x:580,y:190,w:20,h:120,openWhen:["wp2"],latch:true},
+      {type:"goal",id:"goal",x:612,y:100,w:148,h:280,label:"EXIT"}
+    ];
+    level.desc = "Push each box onto its weight pad to open the bridges!";
+    return level;
+  }
+
+  // L3 — scale tswitch count to player count (2→2 switches, 3→3, 4+→4)
+  if (level.id === 3) {
+    const n = Math.max(2, Math.min(count, 4));
+    const activeFor = n <= 2 ? 7 : 5;
+    const positions = [{x:185,y:155},{x:185,y:335},{x:385,y:155},{x:385,y:335}];
+    const tswitches = positions.slice(0,n).map((p,i)=>({
+      type:"tswitch", id:`ts${i+1}`, x:p.x, y:p.y, activeFor, label:"⚡"
+    }));
+    const ids = tswitches.map(t=>t.id);
+    level.objects = [
+      ...tswitches,
+      {type:"gate",id:"gSync",x:520,y:180,w:20,h:160,openWhen:ids,latch:true},
+      {type:"goal",id:"goal",x:560,y:80,w:200,h:340,label:"EXIT"}
+    ];
+    level.desc = `${n} flash switches — hit ALL within ${activeFor} seconds of each other!`;
+    level.hint = `One player per switch. Count down and press E together!`;
+    return level;
+  }
+
+  // L6 — only show color zones matching players in the room
+  if (level.id === 6) {
     const colors = new Set(Object.values(S.players).map(p => p.color));
     level.objects = level.objects.filter(o => o.type !== "colorzone" || colors.has(o.pcolor));
-    level.desc = `Find YOUR color zone and stand in it! (${colors.size} zones)`;
-    level.hint = `Check your color on the sidebar, then find your matching zone!`;
+    level.desc = `Navigate to YOUR color zone! (${colors.size} players, ${colors.size} zones)`;
+    level.hint = `Check your color in the sidebar, then find your matching zone!`;
     return level;
   }
 
-  // For groups of 6 or fewer, add latch to all plate-triggered gates.
-  // Latch = gate stays open once all required plates are activated,
-  // so plate-holders can release and join teammates at the goal.
-  // Also clamp the required plate count to the group size.
-  if (count <= 6) {
-    for (const gate of level.objects.filter(o => o.type === "gate")) {
-      const plates = gate.openWhen || [];
-      if (plates.length > 0) {
-        gate.openWhen = plates.slice(0, Math.min(plates.length, count));
-        gate.latch = true;
-      }
-    }
-    // Level 9 fix: mg2 originally references plates from the starting zone
-    // that players have already passed. Remap to the section-1 plates instead.
-    if (level.id === 9) {
-      const mg2 = level.objects.find(o => o.id === "mg2");
-      if (mg2) mg2.openWhen = ["mp3","mp4"].slice(0, Math.min(2, count));
-    }
+  // L8 — scale heavybox need to player count
+  if (level.id === 8) {
+    const hb = level.objects.find(o=>o.type==="heavybox");
+    if(hb) hb.need = Math.max(1, Math.min(count, 2));
+    return level;
   }
 
   return level;
@@ -1240,6 +1368,69 @@ function drawObj(obj, t) {
       ctx.fillText(obj.label||obj.order,obj.x,obj.y);
       ctx.restore();break;
     }
+    case "weightpad":{
+      const on=obj.active;
+      const pulse=on?1:Math.sin(t*2)*.12+.88;
+      ctx.save();ctx.globalAlpha=pulse;
+      ctx.fillStyle=on?"rgba(77,150,255,.35)":"rgba(77,150,255,.12)";
+      ctx.beginPath();ctx.roundRect(obj.x,obj.y,obj.w,obj.h,6);ctx.fill();
+      ctx.strokeStyle=on?"#4d96ff":"rgba(77,150,255,.5)";ctx.lineWidth=on?3:2;
+      ctx.beginPath();ctx.roundRect(obj.x+1,obj.y+1,obj.w-2,obj.h-2,5);ctx.stroke();
+      ctx.fillStyle=on?"#4d96ff":"rgba(77,150,255,.6)";
+      ctx.font=`bold ${on?13:11}px Nunito,sans-serif`;ctx.textAlign="center";ctx.textBaseline="middle";
+      ctx.fillText(on?"📦 ✓":"📦",obj.x+obj.w/2,obj.y+obj.h/2);
+      ctx.restore();break;
+    }
+    case "tswitch":{
+      const on=obj.activated;
+      const secsLeft=on?Math.ceil((obj._activeTicks||0)/SIM_FPS):0;
+      const pulse=on?Math.sin(t*8)*.2+.8:Math.sin(t*1.5)*.1+.9;
+      const c=on?"#6bcb77":"#ffd93d";
+      ctx.save();ctx.globalAlpha=pulse;
+      ctx.fillStyle=on?"rgba(107,203,119,.3)":"rgba(255,217,61,.15)";
+      ctx.beginPath();ctx.arc(obj.x,obj.y,24,0,Math.PI*2);ctx.fill();
+      if(on){ctx.shadowColor="#6bcb77";ctx.shadowBlur=12;}
+      ctx.strokeStyle=c;ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(obj.x,obj.y,24,0,Math.PI*2);ctx.stroke();
+      ctx.shadowBlur=0;
+      ctx.fillStyle=c;ctx.font="18px sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";
+      ctx.fillText("⚡",obj.x,obj.y-3);
+      if(on){
+        ctx.font="bold 10px Nunito,sans-serif";ctx.fillText(secsLeft+"s",obj.x,obj.y+13);
+      } else {
+        ctx.font="8px Nunito,sans-serif";ctx.fillStyle="rgba(255,217,61,.7)";ctx.fillText("PRESS E",obj.x,obj.y+14);
+      }
+      ctx.restore();break;
+    }
+    case "lockspot":{
+      const locked=!!obj.lockedPlayer;
+      const pulse=Math.sin(t*3)*.15+.85;
+      const c=locked?"#c77dff":"#a0a8cc";
+      ctx.save();ctx.globalAlpha=locked?1:pulse;
+      ctx.fillStyle=locked?"rgba(199,125,255,.3)":"rgba(160,168,204,.12)";
+      ctx.beginPath();ctx.roundRect(obj.x-22,obj.y-22,44,44,8);ctx.fill();
+      if(locked){ctx.shadowColor="#c77dff";ctx.shadowBlur=14;}
+      ctx.strokeStyle=c;ctx.lineWidth=locked?3:2;
+      ctx.beginPath();ctx.roundRect(obj.x-20,obj.y-20,40,40,6);ctx.stroke();
+      ctx.shadowBlur=0;
+      ctx.fillStyle=c;ctx.font="18px sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";
+      ctx.fillText(locked?"🔒":"🔓",obj.x,obj.y-2);
+      ctx.font="bold 8px Nunito,sans-serif";
+      ctx.fillText(locked?"FROZEN":"LOCK",obj.x,obj.y+14);
+      ctx.restore();break;
+    }
+    case "releaseswitch":{
+      const done=obj.activated;
+      const pulse=done?1:Math.sin(t*2)*.15+.85;
+      const c=done?"#6bcb77":"#f77f00";
+      ctx.save();ctx.globalAlpha=pulse;
+      ctx.fillStyle=done?"rgba(107,203,119,.3)":"rgba(247,127,0,.2)";
+      ctx.beginPath();ctx.arc(obj.x,obj.y,24,0,Math.PI*2);ctx.fill();
+      ctx.strokeStyle=c;ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(obj.x,obj.y,24,0,Math.PI*2);ctx.stroke();
+      ctx.fillStyle=c;ctx.font="16px sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";
+      ctx.fillText(done?"✅":"🗝️",obj.x,obj.y-2);
+      ctx.font="bold 8px Nunito,sans-serif";ctx.fillText(done?"FREED":"RELEASE",obj.x,obj.y+14);
+      ctx.restore();break;
+    }
   }
 }
 
@@ -1268,6 +1459,7 @@ function drawPlayer(p, t) {
   if(p.celebrating){ctx.font="16px sans-serif";ctx.textAlign="center";ctx.fillText("🎉",px+Math.sin(t*6)*8,py-R-8);}
   if(isMe){ctx.strokeStyle="#fff";ctx.lineWidth=1.5;ctx.setLineDash([4,3]);ctx.beginPath();ctx.arc(px,py,R+4,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);}
   if(p.mirrored){ctx.fillStyle="#c77dff";ctx.font="10px sans-serif";ctx.textAlign="center";ctx.fillText("↔",px,py-R-12);}
+  if(p.locked){ctx.fillStyle="#c77dff";ctx.font="16px sans-serif";ctx.textAlign="center";ctx.fillText("🔒",px,py-R-14);}
   // nametag
   ctx.shadowBlur=0;
   const name2=isMe?(p.name+"★"):p.name;
