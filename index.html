@@ -1,0 +1,1560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Piko Park 🎮</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0f1117;--surface:#1a1d27;--surface2:#22263a;--border:#2e334d;
+  --text:#e8eaf6;--muted:#7c84a8;
+  --red:#ff6b6b;--yellow:#ffd93d;--green:#6bcb77;--blue:#4d96ff;--purple:#c77dff;
+  --radius:12px;
+}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:'Nunito',sans-serif;overflow:hidden}
+
+/* SCREENS */
+.screen{display:none;position:fixed;inset:0}
+.screen.active{display:flex}
+#lobby{flex-direction:column;align-items:center;justify-content:center;padding:1rem;
+  background:radial-gradient(ellipse at 20% 50%,rgba(77,150,255,.1) 0%,transparent 60%),var(--bg);overflow-y:auto}
+#levelsel{flex-direction:column;align-items:center;justify-content:flex-start;padding:1.5rem;overflow-y:auto;background:var(--bg)}
+#game{flex-direction:row}
+
+/* LOBBY */
+.logo{text-align:center;margin-bottom:1.2rem}
+.logo h1{font-family:'Fredoka One',cursive;font-size:2.6rem;
+  background:linear-gradient(135deg,#4d96ff,#c77dff,#6bcb77);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.logo p{color:var(--muted);font-size:.75rem;font-weight:700;letter-spacing:3px;text-transform:uppercase}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1.4rem;width:100%;max-width:440px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.card h2{font-family:'Fredoka One',cursive;font-size:1.3rem;margin-bottom:1rem}
+.lbl{font-size:.7rem;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:.3rem}
+input,select{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:'Nunito',sans-serif;font-size:.9rem;font-weight:700;padding:.55rem .8rem;outline:none;transition:border-color .15s;margin-bottom:.8rem}
+input:focus,select:focus{border-color:var(--blue)}
+.btn{border:none;border-radius:8px;cursor:pointer;font-family:'Fredoka One',cursive;font-size:1rem;padding:.65rem 1rem;transition:all .15s;width:100%;margin-bottom:.5rem;display:flex;align-items:center;justify-content:center;gap:.4rem}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn-blue{background:linear-gradient(135deg,#4d96ff,#2979d8);color:#fff}
+.btn-blue:hover:not(:disabled){filter:brightness(1.1);transform:translateY(-1px)}
+.btn-green{background:linear-gradient(135deg,#6bcb77,#3aad56);color:#0a1f0f}
+.btn-green:hover:not(:disabled){filter:brightness(1.1);transform:translateY(-1px)}
+.btn-yellow{background:linear-gradient(135deg,#ffd93d,#f59e0b);color:#1a1300}
+.btn-yellow:hover:not(:disabled){filter:brightness(1.1);transform:translateY(-1px)}
+.btn-gray{background:var(--surface2);border:1px solid var(--border);color:var(--text)}
+.btn-gray:hover:not(:disabled){border-color:var(--blue);color:var(--blue)}
+.btn-red{background:linear-gradient(135deg,#ff6b6b,#c0392b);color:#fff}
+.divider{text-align:center;color:var(--muted);font-size:.7rem;font-weight:700;margin:.6rem 0;position:relative}
+.divider::before,.divider::after{content:"";position:absolute;top:50%;width:42%;height:1px;background:var(--border)}
+.divider::before{left:0}.divider::after{right:0}
+
+/* PIN */
+.pin-row{display:flex;gap:.4rem;justify-content:center;margin:.5rem 0 .8rem}
+.pind{width:46px;height:56px;background:var(--surface2);border:2px solid var(--border);border-radius:10px;font-family:'Fredoka One',cursive;font-size:1.8rem;color:var(--yellow);text-align:center;outline:none;caret-color:var(--blue);transition:border-color .15s}
+.pind:focus{border-color:var(--blue)}
+.pind.filled{border-color:var(--yellow)}
+.big-pin{font-family:'Fredoka One',cursive;font-size:2.4rem;letter-spacing:.5rem;color:var(--yellow);text-align:center;background:var(--surface2);border:2px dashed var(--yellow);border-radius:var(--radius);padding:.6rem;margin:.4rem 0;cursor:pointer;user-select:all}
+.big-pin:hover{background:rgba(255,217,61,.07)}
+.small{font-size:.7rem;color:var(--muted);text-align:center;margin-bottom:.5rem}
+.chips{display:flex;flex-wrap:wrap;gap:.3rem;margin:.4rem 0}
+.chip{display:flex;align-items:center;gap:.3rem;background:var(--surface2);border:1px solid var(--border);border-radius:100px;padding:.25rem .6rem;font-size:.78rem;font-weight:700}
+.dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.msg{font-size:.75rem;font-weight:700;text-align:center;margin-top:.5rem;min-height:1rem}
+.ok{color:var(--green)}.err{color:var(--red)}
+
+/* SPINNER */
+.spin{animation:sp 1s linear infinite;display:inline-block;font-size:1.6rem}
+@keyframes sp{to{transform:rotate(360deg)}}
+.join-box{text-align:center;padding:1rem 0}
+
+/* LEVEL SELECT */
+.ls-title{font-family:'Fredoka One',cursive;font-size:1.8rem;
+  background:linear-gradient(135deg,var(--blue),var(--purple));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:.8rem;text-align:center}
+.level-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.7rem;width:100%;max-width:860px}
+.lcard{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:.9rem;cursor:pointer;transition:all .2s;position:relative;overflow:hidden}
+.lcard:hover{border-color:var(--blue);transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.3)}
+.lcard.guest{opacity:.6;cursor:default}
+.lcard.guest:hover{transform:none;border-color:var(--border)}
+.ln{font-family:'Fredoka One',cursive;font-size:1.6rem;color:var(--yellow)}
+.lname{font-weight:800;font-size:.85rem;margin:.2rem 0}
+.ldesc{font-size:.68rem;color:var(--muted);line-height:1.3}
+.lstars{font-size:.9rem;margin-top:.4rem}
+.lbar{position:absolute;bottom:0;left:0;right:0;height:3px}
+.ltimer{position:absolute;top:.5rem;right:.6rem;font-size:.65rem;color:var(--muted);font-weight:700}
+
+/* GAME LAYOUT */
+#game{flex-direction:row}
+.sidebar{width:180px;flex-shrink:0;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden}
+.gmain{flex:1;position:relative;overflow:hidden;display:flex;flex-direction:column}
+canvas{display:block;flex:1;width:100%}
+.sh{font-family:'Fredoka One',cursive;font-size:.85rem;color:var(--muted);padding:.6rem .7rem .2rem;border-bottom:1px solid var(--border)}
+.slist{display:flex;flex-direction:column;gap:.25rem;padding:.5rem;flex:1;overflow-y:auto}
+.sitem{display:flex;align-items:center;gap:.35rem;background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:.3rem .5rem}
+.sitem.me{border-color:var(--yellow)}
+.sname{font-size:.73rem;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sstat{font-size:.6rem;color:var(--muted)}
+.chatbox{padding:.5rem;display:flex;flex-direction:column;height:170px}
+.cmsgs{flex:1;overflow-y:auto;font-size:.68rem;display:flex;flex-direction:column;gap:.15rem;margin-bottom:.3rem}
+.cmsg{line-height:1.3;word-break:break-word}
+.cmsg .sdr{font-weight:800;color:var(--blue)}
+.cmsg.own .sdr{color:var(--yellow)}
+.cmsg.sys{color:var(--muted);font-style:italic}
+.cinrow{display:flex;gap:.25rem}
+.cinrow input{flex:1;font-size:.72rem;padding:.35rem .5rem;margin:0;border-radius:6px}
+.cinrow button{background:var(--blue);border:none;border-radius:6px;color:#fff;font-family:'Fredoka One',cursive;font-size:.75rem;padding:.35rem .6rem;cursor:pointer;flex-shrink:0}
+.gbtns{padding:.5rem;display:flex;flex-direction:column;gap:.3rem;border-top:1px solid var(--border)}
+.gbtns .btn{font-size:.78rem;padding:.45rem;margin:0}
+.strip{background:var(--surface);border-bottom:1px solid var(--border);padding:.35rem .8rem;display:flex;align-items:center;gap:.6rem;flex-shrink:0}
+.strip .sln{font-family:'Fredoka One',cursive;font-size:.9rem;color:var(--yellow)}
+.strip .sld{font-size:.68rem;color:var(--muted)}
+.hint-btn{margin-left:auto;background:var(--surface2);border:1px solid var(--border);border-radius:100px;padding:.2rem .5rem;font-size:.62rem;color:var(--purple);font-weight:700;cursor:pointer;white-space:nowrap}
+.hint-pop{display:none;position:absolute;top:34px;right:8px;z-index:50;background:var(--surface);border:1px solid var(--purple);border-radius:8px;padding:.5rem .8rem;font-size:.73rem;max-width:210px;box-shadow:0 4px 16px rgba(0,0,0,.4)}
+.hint-pop.show{display:block}
+
+/* OVERLAYS */
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.82);display:flex;align-items:center;justify-content:center;z-index:200;backdrop-filter:blur(6px)}
+.ocard{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1.8rem;max-width:400px;width:90%;text-align:center}
+.ocard h2{font-family:'Fredoka One',cursive;font-size:1.6rem;margin-bottom:.5rem}
+.lbrow{display:grid;grid-template-columns:2rem 1fr;gap:.4rem;align-items:center;background:var(--surface2);border-radius:8px;padding:.5rem .7rem;margin-bottom:.35rem}
+
+/* TOASTS */
+.toasts{position:fixed;top:1rem;right:1rem;z-index:999;display:flex;flex-direction:column;gap:.3rem}
+.toast{background:var(--surface);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:.78rem;font-weight:700;padding:.5rem .9rem;box-shadow:0 4px 16px rgba(0,0,0,.4);animation:tin .2s ease}
+.toast.ok{border-color:var(--green);color:var(--green)}
+.toast.err{border-color:var(--red);color:var(--red)}
+@keyframes tin{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:none}}
+
+@media(max-width:580px){.sidebar{width:0;display:none}}
+</style>
+</head>
+<body>
+<div class="toasts" id="toasts"></div>
+
+<!-- LOBBY -->
+<div id="lobby" class="screen active">
+  <div class="logo"><h1>🎮 Piko Park</h1><p>Co-op Puzzle · Up to 8 Players</p></div>
+  <div class="card">
+    <h2>Enter the Room</h2>
+    <div class="lbl">Your Name</div>
+    <input id="nameIn" type="text" placeholder="e.g. Kirby" maxlength="16"/>
+
+    <div id="initBtns">
+      <button class="btn btn-blue" id="createBtn">🏠 Create Room</button>
+      <div class="divider">or join with PIN</div>
+      <div class="lbl">Room PIN (6 digits)</div>
+      <div class="pin-row">
+        <input class="pind" id="p0" maxlength="1" inputmode="numeric"/>
+        <input class="pind" id="p1" maxlength="1" inputmode="numeric"/>
+        <input class="pind" id="p2" maxlength="1" inputmode="numeric"/>
+        <input class="pind" id="p3" maxlength="1" inputmode="numeric"/>
+        <input class="pind" id="p4" maxlength="1" inputmode="numeric"/>
+        <input class="pind" id="p5" maxlength="1" inputmode="numeric"/>
+      </div>
+      <button class="btn btn-gray" id="joinBtn">🔗 Join Room</button>
+    </div>
+
+    <!-- HOST UI -->
+    <div id="hostUI" style="display:none">
+      <div class="lbl" style="text-align:center;margin-bottom:.3rem">Share this PIN:</div>
+      <div class="big-pin" id="pinDisp">------</div>
+      <div class="small" id="pinStatus">Connecting…</div>
+      <div class="lbl">Players in lobby:</div>
+      <div class="chips" id="pChips"></div>
+      <button class="btn btn-green" id="startBtn">🚀 Start Game</button>
+    </div>
+
+    <!-- JOIN UI -->
+    <div id="joinUI" style="display:none">
+      <div id="jConn" class="join-box"><div class="spin">🔄</div><div style="margin-top:.4rem;font-weight:700;color:var(--blue)">Connecting…</div><div class="small" id="jStep"></div></div>
+      <div id="jOK" style="display:none" class="join-box"><div style="font-size:1.8rem">✅</div><div style="font-weight:700;color:var(--green);margin-top:.3rem">You're in! Waiting for host…</div></div>
+      <div id="jFail" style="display:none" class="join-box"><div style="font-size:1.4rem">❌</div><div id="jFailMsg" style="font-weight:700;color:var(--red);font-size:.85rem;margin:.3rem 0"></div><button class="btn btn-gray" id="retryJoin" style="margin-top:.4rem">↺ Try Again</button></div>
+    </div>
+
+    <div class="msg" id="lobMsg"></div>
+  </div>
+</div>
+
+<!-- LEVEL SELECT -->
+<div id="levelsel" class="screen">
+  <div class="ls-title">🗺️ Choose a Level</div>
+  <div id="lsNote" class="small" style="margin-bottom:.8rem"></div>
+  <div class="level-grid" id="lgrid"></div>
+  <button class="btn btn-gray" id="backBtn" style="max-width:200px;margin-top:1rem">← Back to Lobby</button>
+</div>
+
+<!-- GAME -->
+<div id="game" class="screen">
+  <aside class="sidebar">
+    <div class="sh">👥 Players</div>
+    <div class="slist" id="slist"></div>
+    <div class="sh" style="border-top:1px solid var(--border)">💬 Chat</div>
+    <div class="chatbox">
+      <div class="cmsgs" id="cmsgs"></div>
+      <div class="cinrow"><input id="cin" type="text" placeholder="Chat…" maxlength="60"/><button id="csend">→</button></div>
+    </div>
+    <div class="gbtns">
+      <button class="btn btn-green" id="nextLvlBtn" style="display:none">Next Level ▶</button>
+      <button class="btn btn-red" id="retryLvlBtn" style="display:none">↺ Retry</button>
+      <button class="btn btn-gray" id="toLobbyBtn">← Lobby</button>
+    </div>
+  </aside>
+  <div class="gmain">
+    <div class="strip" id="strip">
+      <div><div class="sln" id="stripName">Level</div><div class="sld" id="stripDesc"></div></div>
+      <div class="hint-btn" id="hintBtn">💡 Hint</div>
+      <div class="hint-pop" id="hintPop"></div>
+    </div>
+    <canvas id="gc"></canvas>
+  </div>
+</div>
+
+<!-- GAME OVER -->
+<div class="ov" id="gameOverOv" style="display:none">
+  <div class="ocard">
+    <h2>🏆 All Done!</h2>
+    <div id="goStars" style="font-size:2rem;margin:.5rem 0"></div>
+    <div id="goLb"></div>
+    <button class="btn btn-blue" id="goPlayAgain" style="margin-top:1rem">🔄 Play Again</button>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════
+//  PIKO PARK — All-in-one
+// ═══════════════════════════════════════════════════════════════
+
+// ── CONSTANTS ──────────────────────────────────────────────────
+const VIRT_W = 800, VIRT_H = 500;
+const PLAYER_SPEED = 3;
+const PLAYER_R = 14;
+const INTERACT_R = 38;
+const SIM_FPS = 20;
+const SIM_MS = 1000 / SIM_FPS;
+
+const PCOLORS = {
+  red:"#ff6b6b", blue:"#4d96ff", green:"#6bcb77", yellow:"#ffd93d",
+  purple:"#c77dff", orange:"#f77f00", pink:"#ff85a1", cyan:"#06d6a0"
+};
+const PCOLOR_KEYS = Object.keys(PCOLORS);
+
+// ── UTILS ──────────────────────────────────────────────────────
+const $  = id => document.getElementById(id);
+const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+
+function toast(txt, cls="", dur=3000) {
+  const t = document.createElement("div");
+  t.className = "toast " + cls;
+  t.textContent = txt;
+  $("toasts").appendChild(t);
+  setTimeout(() => t.remove(), dur);
+}
+function setMsg(txt, cls="") {
+  $("lobMsg").textContent = txt;
+  $("lobMsg").className = "msg " + cls;
+}
+function showScreen(id) {
+  ["lobby","levelsel","game"].forEach(s => $(s).classList.remove("active"));
+  $(id).classList.add("active");
+  if (id === "game") setTimeout(resizeCanvas, 50);
+}
+
+// ── LEVELS ─────────────────────────────────────────────────────
+const LEVELS = [
+  {
+    id:1, name:"All Aboard", timeLimit:40, accentColor:"#6bcb77",
+    desc:"Everyone stand on a pressure plate at the same time!",
+    hint:"Spread out — one player per plate!",
+    walls:[
+      {x:0,y:0,w:800,h:20},{x:0,y:480,w:800,h:20},{x:0,y:0,w:20,h:500},{x:780,y:0,w:20,h:500},
+      {x:220,y:20,w:20,h:160},{x:220,y:320,w:20,h:160},{x:560,y:20,w:20,h:160},{x:560,y:320,w:20,h:160}
+    ],
+    spawns:[{x:80,y:180},{x:80,y:250},{x:80,y:320},{x:120,y:180},{x:120,y:250},{x:120,y:320},{x:80,y:140},{x:120,y:140}],
+    objects:[
+      {type:"plate",id:"p1",x:300,y:160},{type:"plate",id:"p2",x:380,y:160},{type:"plate",id:"p3",x:460,y:160},
+      {type:"plate",id:"p4",x:300,y:260},{type:"plate",id:"p5",x:380,y:260},{type:"plate",id:"p6",x:460,y:260},
+      {type:"plate",id:"p7",x:300,y:360},{type:"plate",id:"p8",x:380,y:360},
+      {type:"goal",id:"goal",x:600,y:170,w:160,h:150,label:"EXIT"},
+      {type:"gate",id:"g1",x:560,y:170,w:20,h:150,openWhen:["p1","p2","p3","p4","p5","p6","p7","p8"],needAll:true}
+    ],
+    winCondition:{type:"plates-all",targets:["p1","p2","p3","p4","p5","p6","p7","p8"]}
+  },
+  {
+    id:2, name:"Box It Up", timeLimit:55, accentColor:"#4d96ff",
+    desc:"Push the box to the goal together!",
+    hint:"Surround the box on multiple sides to steer it!",
+    walls:[
+      {x:0,y:0,w:800,h:20},{x:0,y:480,w:800,h:20},{x:0,y:0,w:20,h:500},{x:780,y:0,w:20,h:500},
+      {x:200,y:20,w:20,h:200},{x:200,y:300,w:20,h:180},{x:420,y:120,w:20,h:260},{x:560,y:20,w:20,h:180},{x:560,y:300,w:20,h:180}
+    ],
+    spawns:[{x:80,y:180},{x:80,y:260},{x:110,y:180},{x:110,y:260},{x:80,y:140},{x:110,y:140},{x:80,y:320},{x:110,y:320}],
+    objects:[
+      {type:"box",id:"box1",x:295,y:215,w:42,h:42,color:"#ffd93d"},
+      {type:"goal",id:"goal",x:600,y:185,w:160,h:130,label:"GOAL"}
+    ],
+    winCondition:{type:"box-at-goal",boxId:"box1",goalId:"goal"}
+  },
+  {
+    id:3, name:"Don't Touch Red", timeLimit:45, accentColor:"#ff6b6b",
+    desc:"Get everyone to the exit — don't step on red tiles!",
+    hint:"If ANYONE touches red, everyone restarts!",
+    walls:[
+      {x:0,y:0,w:800,h:20},{x:0,y:480,w:800,h:20},{x:0,y:0,w:20,h:500},{x:780,y:0,w:20,h:500},
+      {x:160,y:20,w:20,h:180},{x:160,y:300,w:20,h:180},{x:300,y:100,w:20,h:300},
+      {x:460,y:20,w:20,h:200},{x:460,y:320,w:20,h:160},{x:600,y:100,w:20,h:300}
+    ],
+    spawns:[{x:80,y:200},{x:80,y:260},{x:80,y:160},{x:80,y:310},{x:110,y:200},{x:110,y:260},{x:110,y:160},{x:110,y:310}],
+    objects:[
+      {type:"danger",id:"d1",x:180,y:180,w:100,h:100},
+      {type:"danger",id:"d2",x:320,y:80,w:100,h:100},
+      {type:"danger",id:"d3",x:320,y:300,w:100,h:100},
+      {type:"danger",id:"d4",x:480,y:200,w:100,h:100},
+      {type:"danger",id:"d5",x:620,y:120,w:80,h:100},
+      {type:"danger",id:"d6",x:620,y:290,w:80,h:100},
+      {type:"goal",id:"goal",x:630,y:200,w:130,h:100,label:"EXIT"}
+    ],
+    winCondition:{type:"all-at-goal",goalId:"goal"}
+  },
+  {
+    id:4, name:"Chain Reaction", timeLimit:55, accentColor:"#c77dff",
+    desc:"Hit the switches in order: 1 → 2 → 3 → 4!",
+    hint:"Wrong order resets everything — communicate!",
+    walls:[
+      {x:0,y:0,w:800,h:20},{x:0,y:480,w:800,h:20},{x:0,y:0,w:20,h:500},{x:780,y:0,w:20,h:500},
+      {x:200,y:20,w:20,h:460},{x:400,y:20,w:20,h:460},{x:600,y:20,w:20,h:460}
+    ],
+    spawns:[{x:80,y:180},{x:80,y:260},{x:80,y:140},{x:80,y:320},{x:110,y:180},{x:110,y:260},{x:110,y:140},{x:110,y:320}],
+    objects:[
+      {type:"switch",id:"sw1",x:280,y:180,order:1,label:"1"},{type:"switch",id:"sw2",x:280,y:310,order:2,label:"2"},
+      {type:"gate",id:"gA",x:380,y:20,w:20,h:460,openWhen:["sw1","sw2"]},
+      {type:"switch",id:"sw3",x:480,y:180,order:3,label:"3"},{type:"switch",id:"sw4",x:480,y:310,order:4,label:"4"},
+      {type:"gate",id:"gB",x:580,y:20,w:20,h:460,openWhen:["sw1","sw2","sw3","sw4"]},
+      {type:"goal",id:"goal",x:620,y:185,w:140,h:130,label:"EXIT"}
+    ],
+    winCondition:{type:"sequence",sequence:["sw1","sw2","sw3","sw4"]}
+  },
+  {
+    id:5, name:"Color Sort", timeLimit:40, accentColor:"#ffd93d",
+    desc:"Find your color zone and stand in it!",
+    hint:"Check your color on the sidebar, then find your matching zone!",
+    walls:[
+      {x:0,y:0,w:800,h:20},{x:0,y:480,w:800,h:20},{x:0,y:0,w:20,h:500},{x:780,y:0,w:20,h:500},
+      {x:360,y:20,w:20,h:200},{x:360,y:320,w:20,h:160}
+    ],
+    spawns:[{x:100,y:200},{x:100,y:270},{x:140,y:200},{x:140,y:270},{x:100,y:150},{x:140,y:150},{x:100,y:340},{x:140,y:340}],
+    objects:[
+      {type:"colorzone",id:"cz-red",   x:400,y:30, w:170,h:110,color:"#ff6b6b",pcolor:"red"},
+      {type:"colorzone",id:"cz-blue",  x:590,y:30, w:170,h:110,color:"#4d96ff",pcolor:"blue"},
+      {type:"colorzone",id:"cz-green", x:400,y:160,w:170,h:110,color:"#6bcb77",pcolor:"green"},
+      {type:"colorzone",id:"cz-yellow",x:590,y:160,w:170,h:110,color:"#ffd93d",pcolor:"yellow"},
+      {type:"colorzone",id:"cz-purple",x:400,y:290,w:170,h:90, color:"#c77dff",pcolor:"purple"},
+      {type:"colorzone",id:"cz-orange",x:590,y:290,w:170,h:90, color:"#f77f00",pcolor:"orange"},
+      {type:"colorzone",id:"cz-pink",  x:400,y:400,w:170,h:75, color:"#ff85a1",pcolor:"pink"},
+      {type:"colorzone",id:"cz-cyan",  x:590,y:400,w:170,h:75, color:"#06d6a0",pcolor:"cyan"}
+    ],
+    winCondition:{type:"colorsort"}
+  },
+  {
+    id:6, name:"Timed Gates", timeLimit:50, accentColor:"#06d6a0",
+    desc:"Gates open and close on a timer — everyone pass through!",
+    hint:"Watch the timing and go in groups when the gate is open!",
+    walls:[
+      {x:0,y:0,w:800,h:20},{x:0,y:480,w:800,h:20},{x:0,y:0,w:20,h:500},{x:780,y:0,w:20,h:500},
+      {x:220,y:20,w:20,h:140},{x:220,y:340,w:20,h:140},
+      {x:430,y:20,w:20,h:120},{x:430,y:200,w:20,h:100},{x:430,y:380,w:20,h:100},
+      {x:610,y:20,w:20,h:160},{x:610,y:320,w:20,h:160}
+    ],
+    spawns:[{x:80,y:200},{x:80,y:260},{x:110,y:200},{x:110,y:260},{x:80,y:160},{x:110,y:160},{x:80,y:320},{x:110,y:320}],
+    objects:[
+      {type:"timedgate",id:"tg1",x:220,y:160,w:20,h:180,openFor:3.5,closedFor:3.5,phase:0},
+      {type:"timedgate",id:"tg2",x:430,y:120,w:20,h:80, openFor:2.5,closedFor:4,  phase:1.5},
+      {type:"timedgate",id:"tg3",x:430,y:300,w:20,h:80, openFor:2.5,closedFor:4,  phase:1.5},
+      {type:"timedgate",id:"tg4",x:610,y:180,w:20,h:140,openFor:3,  closedFor:3,  phase:0.8},
+      {type:"goal",id:"goal",x:640,y:185,w:120,h:130,label:"EXIT"}
+    ],
+    winCondition:{type:"all-at-goal",goalId:"goal"}
+  },
+  {
+    id:7, name:"Pressure Path", timeLimit:60, accentColor:"#f77f00",
+    desc:"Hold plates to open gates for teammates!",
+    hint:"Split up — some hold plates, others run through the gates!",
+    walls:[
+      {x:0,y:0,w:800,h:20},{x:0,y:480,w:800,h:20},{x:0,y:0,w:20,h:500},{x:780,y:0,w:20,h:500},
+      {x:200,y:20,w:20,h:180},{x:200,y:300,w:20,h:180},{x:420,y:20,w:20,h:460},{x:580,y:100,w:20,h:300}
+    ],
+    spawns:[{x:80,y:180},{x:80,y:260},{x:110,y:180},{x:110,y:260},{x:80,y:140},{x:110,y:140},{x:80,y:320},{x:110,y:320}],
+    objects:[
+      {type:"plate",id:"pp1",x:150,y:160},{type:"plate",id:"pp2",x:150,y:340},
+      {type:"gate",id:"gg1",x:180,y:180,w:20,h:140,openWhen:["pp1","pp2"]},
+      {type:"plate",id:"pp3",x:330,y:160},{type:"plate",id:"pp4",x:330,y:340},
+      {type:"gate",id:"gg2",x:400,y:180,w:20,h:140,openWhen:["pp3","pp4"]},
+      {type:"goal",id:"goal",x:610,y:170,w:150,h:160,label:"EXIT"}
+    ],
+    winCondition:{type:"all-at-goal",goalId:"goal"}
+  },
+  {
+    id:8, name:"Carry Together", timeLimit:65, accentColor:"#ff85a1",
+    desc:"Two players must BOTH grab the heavy box and carry it!",
+    hint:"Press Space/E near the box with 2 people touching it at the same time!",
+    walls:[
+      {x:0,y:0,w:800,h:20},{x:0,y:480,w:800,h:20},{x:0,y:0,w:20,h:500},{x:780,y:0,w:20,h:500},
+      {x:240,y:20,w:20,h:180},{x:240,y:300,w:20,h:180},{x:520,y:20,w:20,h:180},{x:520,y:300,w:20,h:180}
+    ],
+    spawns:[{x:80,y:180},{x:80,y:260},{x:110,y:180},{x:110,y:260},{x:80,y:140},{x:110,y:140},{x:80,y:320},{x:110,y:320}],
+    objects:[
+      {type:"heavybox",id:"hb1",x:315,y:215,w:50,h:50,color:"#f77f00",need:2},
+      {type:"goal",id:"goal",x:570,y:175,w:180,h:150,label:"GOAL"}
+    ],
+    winCondition:{type:"box-at-goal",boxId:"hb1",goalId:"goal"}
+  },
+  {
+    id:9, name:"Mirror Madness", timeLimit:60, accentColor:"#c77dff",
+    desc:"Half the players have MIRRORED left/right controls!",
+    hint:"Players 5-8 are mirrored! They need to think backwards!",
+    walls:[
+      {x:0,y:0,w:800,h:20},{x:0,y:480,w:800,h:20},{x:0,y:0,w:20,h:500},{x:780,y:0,w:20,h:500},
+      {x:200,y:20,w:20,h:180},{x:200,y:300,w:20,h:180},
+      {x:380,y:80,w:20,h:340},{x:560,y:20,w:20,h:200},{x:560,y:320,w:20,h:160}
+    ],
+    spawns:[{x:80,y:180},{x:80,y:260},{x:110,y:180},{x:110,y:260},{x:80,y:140},{x:110,y:140},{x:80,y:320},{x:110,y:320}],
+    objects:[
+      {type:"plate",id:"mp1",x:150,y:200},{type:"plate",id:"mp2",x:150,y:290},
+      {type:"gate",id:"mg1",x:180,y:220,w:20,h:100,openWhen:["mp1","mp2"]},
+      {type:"plate",id:"mp3",x:290,y:200},{type:"plate",id:"mp4",x:290,y:290},
+      {type:"gate",id:"mg2",x:360,y:180,w:20,h:140,openWhen:["mp1","mp2","mp3","mp4"]},
+      {type:"danger",id:"md1",x:400,y:100,w:100,h:80},
+      {type:"danger",id:"md2",x:400,y:320,w:100,h:80},
+      {type:"goal",id:"goal",x:590,y:180,w:170,h:140,label:"EXIT"}
+    ],
+    specialRule:"mirror-half",
+    winCondition:{type:"all-at-goal",goalId:"goal"}
+  },
+  {
+    id:10, name:"The Final Push", timeLimit:90, accentColor:"#ffd93d",
+    desc:"All mechanics combined — work together!",
+    hint:"Split into groups: some hold plates, some push boxes, some hit switches!",
+    walls:[
+      {x:0,y:0,w:800,h:20},{x:0,y:480,w:800,h:20},{x:0,y:0,w:20,h:500},{x:780,y:0,w:20,h:500},
+      {x:200,y:20,w:20,h:180},{x:200,y:300,w:20,h:180},{x:380,y:20,w:20,h:460},{x:560,y:100,w:20,h:180},{x:560,y:380,w:20,h:100}
+    ],
+    spawns:[{x:80,y:180},{x:80,y:260},{x:110,y:180},{x:110,y:260},{x:80,y:140},{x:110,y:140},{x:80,y:320},{x:110,y:320}],
+    objects:[
+      {type:"plate",id:"tp1",x:120,y:160},{type:"plate",id:"tp2",x:120,y:330},
+      {type:"gate",id:"tg1",x:180,y:200,w:20,h:120,openWhen:["tp1","tp2"]},
+      {type:"box",id:"tb1",x:265,y:215,w:42,h:42,color:"#ffd93d"},
+      {type:"plate",id:"tp3",x:330,y:240},
+      {type:"gate",id:"tg2",x:360,y:200,w:20,h:100,openWhen:["tp3"]},
+      {type:"danger",id:"td1",x:400,y:80,w:80,h:80},{type:"danger",id:"td2",x:400,y:340,w:80,h:80},
+      {type:"switch",id:"tsw1",x:475,y:200,order:1,label:"A"},{type:"switch",id:"tsw2",x:475,y:310,order:2,label:"B"},
+      {type:"gate",id:"tg3",x:540,y:200,w:20,h:100,openWhen:["tsw1","tsw2"]},
+      {type:"goal",id:"goal",x:590,y:175,w:170,h:150,label:"FINISH"}
+    ],
+    winCondition:{type:"all-at-goal",goalId:"goal"}
+  }
+];
+
+// ── STATE ──────────────────────────────────────────────────────
+const S = {
+  myName:"", isHost:false, myId:null,
+  players:{}, objects:[], walls:[],
+  level:null, levelId:1, levelStars:{},
+  phase:"lobby",   // lobby|countdown|playing|win|fail
+  timeLeft:0, countdown:3, tick:0, stars:0,
+  seqProgress:[],  // for sequence switches
+  keys:{up:false,down:false,left:false,right:false,action:false},
+  dpad:{},
+  _simInt:null, _inputInt:null, _rafId:null,
+  _pendingInputs:{}, _lastInputs:{},
+  _phaseRendered:"",
+  _winTO:null, _failTO:null,
+};
+
+// ── PEER NETWORKING ────────────────────────────────────────────
+const NET = {
+  myId:null, isHost:false,
+  hostPeer:null, joinerPeer:null,
+  peers:{},  // id → {conn, name}
+  pin:null,
+
+  createRoom(onReady, onErr) {
+    this.isHost = true;
+    this.pin = String(Math.floor(100000+Math.random()*900000));
+    if (this.hostPeer) { try{this.hostPeer.destroy()}catch{} }
+    this.hostPeer = new Peer("pikopark-" + this.pin);
+    this.hostPeer.on("open", () => { if(onReady) onReady(this.pin); });
+    this.hostPeer.on("connection", conn => {
+      const id = "p_" + conn.peer.replace(/[^a-z0-9]/gi,"").slice(-8);
+      this.peers[id] = {name:"", conn};
+      conn.on("open", () => conn.send(JSON.stringify({type:"assign-id",yourId:id})));
+      conn.on("data", raw => { try{ onMsg(JSON.parse(raw), id); }catch{} });
+      conn.on("close", () => { const n=this.peers[id]?.name||id; delete this.peers[id]; onPeerLeave(id,n); });
+      conn.on("error", e => console.warn("conn err",e));
+    });
+    this.hostPeer.on("error", e => {
+      if(e.type==="unavailable-id"){ this.pin=String(Math.floor(100000+Math.random()*900000)); this.createRoom(onReady,onErr); }
+      else if(onErr) onErr(e.message);
+    });
+  },
+
+  joinRoom(pin, onConn, onFail) {
+    this.isHost = false; this.pin = pin;
+    if(this.joinerPeer){try{this.joinerPeer.destroy()}catch{}}
+    this.joinerPeer = new Peer();
+    this.joinerPeer.on("open", () => {
+      const conn = this.joinerPeer.connect("pikopark-"+pin, {reliable:true});
+      this.peers["host"] = {name:"Host", conn};
+      conn.on("open", () => {});
+      conn.on("data", raw => { try{ onMsg(JSON.parse(raw),"host"); }catch{} });
+      conn.on("close", () => onPeerLeave("host","Host"));
+      conn.on("error", e => { if(onFail) onFail("conn error: "+e.message); });
+      setTimeout(() => { if(!NET.myId && onFail) onFail("Host not found. Check the PIN."); }, 9000);
+    });
+    this.joinerPeer.on("error", e => {
+      if(onFail) onFail(e.type==="peer-unavailable"?"Room not found. Check the PIN.":"Error: "+e.message);
+    });
+    this._onConn = onConn;
+  },
+
+  sendTo(id, msg) {
+    const p = this.peers[id];
+    if(p?.conn?.open) p.conn.send(JSON.stringify(msg));
+  },
+  sendHost(msg){ this.sendTo("host",msg); },
+  broadcast(msg, excl=null) {
+    const s = JSON.stringify(msg);
+    for(const [id,p] of Object.entries(this.peers))
+      if(id!==excl && p.conn?.open) p.conn.send(s);
+  },
+  connIds(){ return Object.entries(this.peers).filter(([,p])=>p.conn?.open&&p.name).map(([id])=>id); },
+};
+
+// ── MESSAGE HANDLER ────────────────────────────────────────────
+function onMsg(msg, fromId) {
+  switch(msg.type) {
+
+    case "assign-id":
+      NET.myId = msg.yourId; S.myId = msg.yourId;
+      NET.sendHost({type:"join", name:S.myName});
+      break;
+
+    case "join": // host receives
+      if(!S.isHost) break;
+      NET.peers[fromId].name = msg.name;
+      const ci = NET.connIds().indexOf(fromId);
+      const ckey = PCOLOR_KEYS[Math.min(ci+1, PCOLOR_KEYS.length-1)];
+      addPlayer(fromId, msg.name, ckey);
+      updateChips(); updateSlist();
+      addChat("",`${msg.name} joined! 👋`,false,true);
+      setMsg(`${Object.keys(S.players).length} player(s) ready`, "ok");
+      NET.sendTo(fromId,{type:"welcome", yourColor:ckey,
+        players: Object.entries(S.players).map(([id,p])=>({id,name:p.name,color:p.color}))
+      });
+      NET.broadcast({type:"player-joined",id:fromId,name:msg.name,color:ckey}, fromId);
+      break;
+
+    case "welcome":
+      for(const p of msg.players) if(p.id!==S.myId) addPlayer(p.id,p.name,p.color);
+      addPlayer(S.myId, S.myName, msg.yourColor);
+      updateSlist();
+      break;
+
+    case "player-joined":
+      if(!S.isHost){ addPlayer(msg.id,msg.name,msg.color); addChat("",`${msg.name} joined!`,false,true); updateSlist(); }
+      break;
+
+    case "show-level-select":
+      if(!S.isHost) showLevelSel();
+      break;
+
+    case "start-level":
+      startLevel(msg.levelId);
+      break;
+
+    case "input":
+      if(S.isHost) receiveInput(fromId, msg.keys);
+      break;
+
+    case "state":
+      if(!S.isHost) applyState(msg);
+      break;
+
+    case "game-win":
+      onWin(msg.stars, msg.levelId);
+      break;
+
+    case "game-fail":
+      onFail(msg.reason);
+      break;
+
+    case "chat":
+      if(msg.name !== S.myName) addChat(msg.name, msg.text, false, false);
+      break;
+  }
+}
+
+function onPeerLeave(id, name) {
+  delete S.players[id];
+  addChat("", `${name} left`, false, true);
+  updateSlist();
+}
+
+// ── PLAYER MANAGEMENT ──────────────────────────────────────────
+function addPlayer(id, name, color) {
+  const sp = (LEVELS.find(l=>l.id===S.levelId)?.spawns || [{x:100,y:240}]);
+  const idx = Object.keys(S.players).length;
+  const spawn = sp[idx % sp.length];
+  S.players[id] = {
+    id, name, color,
+    x: spawn.x, y: spawn.y,
+    dead:false, celebrating:false,
+    isCarrying:null, moving:false,
+    facing:"right", atGoal:false,
+    mirrored:false
+  };
+}
+
+// ── LEVEL LOADING ──────────────────────────────────────────────
+function loadLevelData(lvl) {
+  S.level = lvl;
+  S.walls = lvl.walls || [];
+  S.seqProgress = [];
+  S.phase = "countdown";
+  S.countdown = 3;
+  S.timeLeft = lvl.timeLimit || 60;
+  S.tick = 0;
+  S._phaseRendered = "";
+
+  // deep clone objects with runtime state
+  S.objects = (lvl.objects||[]).map(o=>({
+    ...o, active:false, isOpen:false, activated:false,
+    carriers:[], _tp:o.phase||0, allCorrect:false
+  }));
+
+  // respawn players
+  const spawns = lvl.spawns || [];
+  let si=0;
+  const mirrorHalf = lvl.specialRule === "mirror-half";
+  const ids = Object.keys(S.players);
+  for(const id of ids) {
+    const sp = spawns[si % spawns.length] || {x:100,y:250};
+    si++;
+    const p = S.players[id];
+    p.x=sp.x; p.y=sp.y;
+    p.dead=false; p.celebrating=false;
+    p.isCarrying=null; p.moving=false;
+    p.facing="right"; p.atGoal=false;
+    p.mirrored = mirrorHalf && si > Math.ceil(ids.length/2);
+  }
+}
+
+// ── SIMULATION (HOST ONLY) ────────────────────────────────────
+function startSim() {
+  stopSim();
+  S._simInt = setInterval(simTick, SIM_MS);
+}
+function stopSim() { clearInterval(S._simInt); S._simInt=null; }
+
+function simTick() {
+  if(S.phase==="countdown") {
+    S.tick++;
+    if(S.tick % SIM_FPS === 0) {
+      S.countdown--;
+      if(S.countdown <= 0) {
+        S.phase="playing"; S.tick=0;
+        addChat("","🎮 GO! "+S.level.hint,false,true);
+      }
+    }
+    broadcastState();
+    return;
+  }
+  if(S.phase !== "playing") return;
+  S.tick++;
+
+  // move each player
+  for(const [id,player] of Object.entries(S.players)) {
+    if(player.dead) continue;
+    const inp = S._pendingInputs[id] || {up:false,down:false,left:false,right:false,action:false};
+    movePlayer(player, inp, id);
+  }
+  S._pendingInputs = {};
+
+  // timed gates
+  for(const obj of S.objects) {
+    if(obj.type==="timedgate") {
+      obj._tp = (obj._tp||0) + 1/SIM_FPS;
+      const cycle = (obj.openFor||3)+(obj.closedFor||3);
+      obj.isOpen = (obj._tp % cycle) < (obj.openFor||3);
+    }
+  }
+
+  // pressure plates
+  for(const obj of S.objects) if(obj.type==="plate") obj.active=false;
+  for(const [,p] of Object.entries(S.players)) {
+    if(p.dead) continue;
+    for(const obj of S.objects) {
+      if(obj.type==="plate" && circleOnPlate(p,obj)) obj.active=true;
+    }
+  }
+
+  // gate open states
+  for(const obj of S.objects) {
+    if(obj.type==="gate") {
+      if(obj._latched) continue; // latch: stays open once triggered
+      const nowOpen = (obj.openWhen||[]).every(pid => {
+        const po = S.objects.find(o=>o.id===pid);
+        return po && (po.active||po.activated);
+      });
+      if(nowOpen && obj.latch) obj._latched = true;
+      obj.isOpen = nowOpen || !!obj._latched;
+    }
+  }
+
+  // color zones
+  for(const obj of S.objects) {
+    if(obj.type==="colorzone") {
+      obj.allCorrect = Object.values(S.players).some(
+        p=>!p.dead && p.color===obj.pcolor && playerInRect(p,obj)
+      );
+    }
+  }
+
+  // hazards & goals
+  for(const [id,p] of Object.entries(S.players)) {
+    if(p.dead) continue;
+    for(const obj of S.objects) {
+      if(obj.type==="danger" && playerInRect(p,obj)) { killPlayer(id,p); break; }
+      if((obj.type==="gate"||obj.type==="timedgate") && !obj.isOpen && playerInRect(p,{x:obj.x,y:obj.y,w:obj.w,h:obj.h})) { killPlayer(id,p); break; }
+    }
+    if(!p.dead) {
+      const goal = S.objects.find(o=>o.type==="goal");
+      if(goal && playerInRect(p,goal)) p.atGoal=true;
+    }
+  }
+
+  // timer
+  if(S.tick % SIM_FPS === 0) {
+    S.timeLeft = Math.max(0, S.timeLeft-1);
+    if(S.timeLeft<=0) { failLevel("Time's up!"); return; }
+  }
+
+  // win check
+  if(checkWin()) { winLevel(); return; }
+
+  broadcastState();
+}
+
+function receiveInput(id, keys) {
+  const prev = S._lastInputs[id]||{};
+  S._pendingInputs[id] = {...keys, actionJustPressed: keys.action && !prev.action};
+  S._lastInputs[id] = {...keys};
+}
+
+// ── PHYSICS ────────────────────────────────────────────────────
+function movePlayer(player, inp, id) {
+  let dx=0, dy=0;
+  const L = player.mirrored ? inp.right : inp.left;
+  const R = player.mirrored ? inp.left  : inp.right;
+  if(inp.up)   dy -= PLAYER_SPEED;
+  if(inp.down) dy += PLAYER_SPEED;
+  if(L)        dx -= PLAYER_SPEED;
+  if(R)        dx += PLAYER_SPEED;
+  if(dx&&dy){dx*=0.707;dy*=0.707;}
+  player.moving = !!(dx||dy);
+  if(dx<0) player.facing="left";
+  if(dx>0) player.facing="right";
+
+  // move
+  player.x += dx; resolveWalls(player); resolveGates(player);
+  player.y += dy; resolveWalls(player); resolveGates(player);
+  player.x = Math.max(PLAYER_R+20, Math.min(VIRT_W-PLAYER_R-20, player.x));
+  player.y = Math.max(PLAYER_R+20, Math.min(VIRT_H-PLAYER_R-20, player.y));
+
+  // push boxes
+  for(const obj of S.objects) {
+    if(obj.type==="box") pushBox(player, obj);
+  }
+
+  // carry heavy box
+  if(player.isCarrying) {
+    const box = S.objects.find(o=>o.id===player.isCarrying);
+    if(box && (box.carriers||[]).length>=(box.need||2)) {
+      box.x+=dx; box.y+=dy;
+      resolveBoxWalls(box);
+    }
+  }
+
+  // interact
+  if(inp.actionJustPressed) doInteract(id, player);
+}
+
+function resolveWalls(p) {
+  for(const w of S.walls) resolveCircRect(p,w,PLAYER_R);
+}
+function resolveGates(p) {
+  for(const o of S.objects) {
+    if((o.type==="gate"||o.type==="timedgate")&&!o.isOpen)
+      resolveCircRect(p,{x:o.x,y:o.y,w:o.w,h:o.h},PLAYER_R);
+  }
+}
+function resolveCircRect(circ, rect, r) {
+  const cx=circ.x, cy=circ.y;
+  const nx=Math.max(rect.x,Math.min(rect.x+rect.w,cx));
+  const ny=Math.max(rect.y,Math.min(rect.y+rect.h,cy));
+  const dx=cx-nx, dy=cy-ny;
+  const d2=dx*dx+dy*dy;
+  if(d2<r*r&&d2>0){const d=Math.sqrt(d2);const pen=r-d;circ.x+=(dx/d)*pen;circ.y+=(dy/d)*pen;}
+}
+function resolveBoxWalls(box) {
+  for(const w of S.walls){
+    const bx=box.x+box.w/2, by=box.y+box.h/2;
+    const ox=Math.max(w.x,Math.min(w.x+w.w,bx))-bx;
+    const oy=Math.max(w.y,Math.min(w.y+w.h,by))-by;
+    const hw=box.w/2, hh=box.h/2;
+    if(Math.abs(ox)<hw&&Math.abs(oy)<hh){
+      if(Math.abs(ox)<Math.abs(oy)) box.x-=ox*2; else box.y-=oy*2;
+    }
+  }
+}
+function pushBox(player, box) {
+  const bx=box.x+box.w/2, by=box.y+box.h/2;
+  const dx=player.x-bx, dy=player.y-by;
+  const hw=box.w/2+PLAYER_R+1, hh=box.h/2+PLAYER_R+1;
+  if(Math.abs(dx)<hw&&Math.abs(dy)<hh){
+    if(Math.abs(dx)>Math.abs(dy)){box.x+=dx>0?-(hw-Math.abs(dx)):(hw-Math.abs(dx));}
+    else{box.y+=dy>0?-(hh-Math.abs(dy)):(hh-Math.abs(dy));}
+    resolveBoxWalls(box);
+    resolveCircRect(player,{x:box.x,y:box.y,w:box.w,h:box.h},PLAYER_R);
+  }
+}
+function doInteract(id, player) {
+  // sequence switches
+  for(const obj of S.objects) {
+    if(obj.type!=="switch"||obj.activated) continue;
+    if(Math.hypot(player.x-obj.x,player.y-obj.y) < INTERACT_R) {
+      const expected = S.seqProgress.length+1;
+      if(obj.order===expected){
+        obj.activated=true; S.seqProgress.push(obj.id);
+        addChat("",`✅ Switch ${obj.label||obj.order} activated!`,false,true);
+      } else {
+        addChat("",`❌ Wrong order! Need #${expected} first!`,false,true);
+        S.seqProgress=[];
+        S.objects.filter(o=>o.type==="switch").forEach(s=>s.activated=false);
+      }
+      return;
+    }
+  }
+  // heavy box grab/drop
+  for(const obj of S.objects) {
+    if(obj.type!=="heavybox") continue;
+    const dist = Math.hypot(player.x-(obj.x+obj.w/2), player.y-(obj.y+obj.h/2));
+    if(dist < INTERACT_R+obj.w/2) {
+      if(player.isCarrying===obj.id){
+        player.isCarrying=null;
+        obj.carriers=(obj.carriers||[]).filter(c=>c!==id);
+      } else if(!player.isCarrying){
+        player.isCarrying=obj.id;
+        obj.carriers=[...(obj.carriers||[]),id];
+      }
+      return;
+    }
+  }
+}
+
+function circleOnPlate(p, obj) {
+  return (p.x>obj.x-22&&p.x<obj.x+22&&p.y>obj.y-22&&p.y<obj.y+22);
+}
+function playerInRect(p, r) {
+  return p.x>r.x && p.x<r.x+r.w && p.y>r.y && p.y<r.y+r.h;
+}
+function killPlayer(id, p) {
+  if(p.dead) return;
+  p.dead=true;
+  addChat("",`💀 ${p.name} hit a hazard!`,false,true);
+  setTimeout(()=>{ if(S.phase==="playing") failLevel("A player was eliminated!"); },500);
+}
+
+// ── WIN/FAIL ────────────────────────────────────────────────────
+function checkWin() {
+  const wc = S.level?.winCondition;
+  if(!wc) return false;
+  const alive = Object.values(S.players).filter(p=>!p.dead);
+  switch(wc.type){
+    case "plates-all":
+      return (wc.targets||[]).every(pid=>{ const po=S.objects.find(o=>o.id===pid); return po&&po.active; });
+    case "box-at-goal":{
+      const box=S.objects.find(o=>o.id===wc.boxId);
+      const goal=S.objects.find(o=>o.id===wc.goalId);
+      if(!box||!goal) return false;
+      return (box.x+box.w/2>goal.x && box.x+box.w/2<goal.x+goal.w &&
+              box.y+box.h/2>goal.y && box.y+box.h/2<goal.y+goal.h);
+    }
+    case "all-at-goal":{
+      const goal=S.objects.find(o=>o.id===wc.goalId);
+      return !!goal && alive.length>0 && alive.every(p=>playerInRect(p,goal));
+    }
+    case "sequence":
+      return (wc.sequence||[]).every(id=>S.seqProgress.includes(id));
+    case "colorsort":
+      const zones=S.objects.filter(o=>o.type==="colorzone");
+      return zones.length>0&&zones.every(z=>z.allCorrect);
+    default: return false;
+  }
+}
+function winLevel() {
+  if(S.phase!=="playing") return;
+  S.phase="win";
+  stopSim();
+  Object.values(S.players).forEach(p=>p.celebrating=true);
+  const pct=S.timeLeft/(S.level?.timeLimit||60);
+  S.stars = pct>0.7?3:pct>0.3?2:1;
+  S.levelStars[S.levelId] = Math.max(S.stars, S.levelStars[S.levelId]||0);
+  const msg={type:"game-win",stars:S.stars,levelId:S.levelId};
+  NET.broadcast(msg);
+  onWin(S.stars, S.levelId);
+}
+function failLevel(reason) {
+  if(S.phase!=="playing"&&S.phase!=="countdown") return;
+  S.phase="fail";
+  stopSim();
+  NET.broadcast({type:"game-fail",reason});
+  onFail(reason);
+}
+function broadcastState() {
+  NET.broadcast({type:"state",
+    players:S.players, objects:S.objects.map(o=>({...o})),
+    timeLeft:S.timeLeft, phase:S.phase, countdown:S.countdown, stars:S.stars, tick:S.tick
+  });
+}
+
+// ── APPLY STATE (GUEST) ────────────────────────────────────────
+function applyState(msg) {
+  if(msg.players){
+    for(const [id,ps] of Object.entries(msg.players)){
+      if(!S.players[id]) S.players[id]={...ps}; else Object.assign(S.players[id],ps);
+    }
+    for(const id of Object.keys(S.players)) if(!msg.players[id]) delete S.players[id];
+  }
+  if(msg.objects) S.objects=msg.objects;
+  if(msg.timeLeft!==undefined) S.timeLeft=msg.timeLeft;
+  if(msg.phase) {
+    const prev=S.phase; S.phase=msg.phase;
+    if(S.phase==="win"&&prev!=="win") onWin(msg.stars||1,S.levelId);
+    if(S.phase==="fail"&&prev!=="fail") onFail("Try again!");
+  }
+  if(msg.countdown!==undefined) S.countdown=msg.countdown;
+  if(msg.stars!==undefined) S.stars=msg.stars;
+  if(msg.tick!==undefined) S.tick=msg.tick;
+  updateSlist();
+}
+
+// ── WIN/FAIL HANDLERS ──────────────────────────────────────────
+function onWin(stars, levelId) {
+  clearTimeout(S._winTO); clearTimeout(S._failTO);
+  S.levelStars[levelId] = Math.max(stars||1, S.levelStars[levelId]||0);
+  toast(`🎉 Level Clear! ${"⭐".repeat(stars||1)}`, "ok", 4000);
+  if(S.isHost){ $("nextLvlBtn").style.display=""; $("retryLvlBtn").style.display=""; }
+}
+function onFail(reason) {
+  clearTimeout(S._winTO); clearTimeout(S._failTO);
+  toast("💀 "+(reason||"Try again!"), "err", 3000);
+  if(S.isHost){
+    $("retryLvlBtn").style.display="";
+    S._failTO = setTimeout(doRetry, 2200);
+  }
+}
+
+// ── LEVEL ADAPTATION ──────────────────────────────────────────
+// Scales level objects to the current player count so any size group can finish.
+function adaptLevel(lvl, n) {
+  const level = JSON.parse(JSON.stringify(lvl));
+  const count = Math.max(1, Math.min(n, 8));
+
+  // Level 1 — one pressure plate per player
+  if (level.id === 1) {
+    const pos = [
+      {x:300,y:160},{x:400,y:160},{x:500,y:160},
+      {x:300,y:260},{x:400,y:260},{x:500,y:260},
+      {x:300,y:360},{x:400,y:360}
+    ];
+    const plates = pos.slice(0, count).map((p,i) => ({
+      type:"plate", id:`p${i+1}`, x:p.x, y:p.y, label:`${i+1}`
+    }));
+    const ids = plates.map(p => p.id);
+    level.objects = [
+      ...plates,
+      {type:"goal", id:"goal", x:600, y:170, w:160, h:150, label:"EXIT"},
+      {type:"gate", id:"g1",   x:560, y:170, w:20,  h:150, openWhen:ids}
+    ];
+    level.winCondition = {type:"plates-all", targets:ids};
+    level.desc = `${count} player${count>1?"s":""} — each stand on your own plate!`;
+    level.hint = `${count} plate${count>1?"s":""} for ${count} player${count>1?"s":""}. One per plate!`;
+    return level;
+  }
+
+  // Level 5 — only show color zones that match players in the room
+  if (level.id === 5) {
+    const colors = new Set(Object.values(S.players).map(p => p.color));
+    level.objects = level.objects.filter(o => o.type !== "colorzone" || colors.has(o.pcolor));
+    level.desc = `Find YOUR color zone and stand in it! (${colors.size} zones)`;
+    level.hint = `Check your color on the sidebar, then find your matching zone!`;
+    return level;
+  }
+
+  // For groups of 6 or fewer, add latch to all plate-triggered gates.
+  // Latch = gate stays open once all required plates are activated,
+  // so plate-holders can release and join teammates at the goal.
+  // Also clamp the required plate count to the group size.
+  if (count <= 6) {
+    for (const gate of level.objects.filter(o => o.type === "gate")) {
+      const plates = gate.openWhen || [];
+      if (plates.length > 0) {
+        gate.openWhen = plates.slice(0, Math.min(plates.length, count));
+        gate.latch = true;
+      }
+    }
+    // Level 9 fix: mg2 originally references plates from the starting zone
+    // that players have already passed. Remap to the section-1 plates instead.
+    if (level.id === 9) {
+      const mg2 = level.objects.find(o => o.id === "mg2");
+      if (mg2) mg2.openWhen = ["mp3","mp4"].slice(0, Math.min(2, count));
+    }
+  }
+
+  return level;
+}
+
+// ── LEVEL START / RETRY ────────────────────────────────────────
+function startLevel(id) {
+  const raw = LEVELS.find(l=>l.id===id);
+  if(!raw){ console.error("Level not found:",id); return; }
+  const n = Object.keys(S.players).length || 1;
+  const lvl = adaptLevel(raw, n);
+  S.levelId = id;
+  stopSim();
+  clearInterval(S._inputInt);
+  clearTimeout(S._winTO); clearTimeout(S._failTO);
+  $("nextLvlBtn").style.display="none";
+  $("retryLvlBtn").style.display="none";
+
+  loadLevelData(lvl);
+  showScreen("game");
+  resizeCanvas();
+
+  $("stripName").textContent=`Level ${lvl.id}: ${lvl.name}`;
+  $("stripDesc").textContent=lvl.desc;
+  $("hintPop").textContent=lvl.hint||"Work together!";
+  $("hintPop").classList.remove("show");
+
+  updateSlist();
+  addChat("",`🎮 Level ${lvl.id}: ${lvl.name}`,false,true);
+  addChat("",`💡 ${lvl.hint||"Work together!"}`,false,true);
+
+  if(S.isHost) {
+    startSim();
+    // host feeds own keys into sim
+    S._inputInt = setInterval(()=>{
+      receiveInput(S.myId||"host", {...S.keys});
+    }, SIM_MS);
+  } else {
+    // guest sends keys to host
+    S._inputInt = setInterval(()=>{
+      NET.sendHost({type:"input", keys:{...S.keys}});
+    }, SIM_MS);
+  }
+}
+
+function doRetry() {
+  clearTimeout(S._failTO); clearTimeout(S._winTO);
+  stopSim(); clearInterval(S._inputInt);
+  NET.broadcast({type:"start-level",levelId:S.levelId});
+  startLevel(S.levelId);
+}
+
+// ── RENDER LOOP ────────────────────────────────────────────────
+const canvas = $("gc");
+const ctx = canvas.getContext("2d");
+
+function resizeCanvas() {
+  const main = document.querySelector(".gmain");
+  if(!main) return;
+  const strip = $("strip");
+  canvas.width  = main.clientWidth;
+  canvas.height = main.clientHeight - (strip?.offsetHeight||36);
+}
+window.addEventListener("resize", resizeCanvas);
+
+function renderLoop() {
+  S._rafId = requestAnimationFrame(renderLoop);
+  if(S.phase==="lobby") return;
+  const W=canvas.width, H=canvas.height;
+  if(!W||!H) return;
+
+  const sx=W/VIRT_W, sy=H/VIRT_H;
+
+  // clear
+  ctx.fillStyle=S.level?.bgColor||"#0f1117";
+  ctx.fillRect(0,0,W,H);
+
+  ctx.save();
+  ctx.scale(sx,sy);
+
+  // floor
+  ctx.fillStyle=S.level?.floorColor||"#1a2030";
+  ctx.fillRect(20,20,VIRT_W-40,VIRT_H-40);
+  // grid
+  ctx.strokeStyle="rgba(255,255,255,0.03)";ctx.lineWidth=1;
+  for(let x=20;x<VIRT_W-20;x+=40){ctx.beginPath();ctx.moveTo(x,20);ctx.lineTo(x,VIRT_H-20);ctx.stroke();}
+  for(let y=20;y<VIRT_H-20;y+=40){ctx.beginPath();ctx.moveTo(20,y);ctx.lineTo(VIRT_W-20,y);ctx.stroke();}
+
+  // objects
+  const t = S.tick/SIM_FPS;
+  for(const obj of S.objects) drawObj(obj,t);
+
+  // players
+  const plist=Object.values(S.players).sort((a,b)=>a.y-b.y);
+  for(const p of plist) drawPlayer(p,t);
+
+  // walls
+  for(const w of S.walls){
+    ctx.fillStyle="#0a0c14";ctx.fillRect(w.x,w.y,w.w,w.h);
+    ctx.fillStyle="rgba(255,255,255,0.05)";ctx.fillRect(w.x,w.y,w.w,3);
+    ctx.strokeStyle="rgba(255,255,255,0.08)";ctx.lineWidth=1;ctx.strokeRect(w.x+.5,w.y+.5,w.w-1,w.h-1);
+  }
+
+  ctx.restore();
+
+  // HUD (native pixels)
+  drawHUD(W,H);
+
+  // overlays
+  if(S.phase==="countdown"&&S.countdown>0) drawCountdown(W,H,S.countdown);
+  else if(S.phase==="win") drawWin(W,H,S.stars);
+  else if(S.phase==="fail") drawFail(W,H);
+
+  // mobile d-pad
+  drawDpad(W,H);
+}
+requestAnimationFrame(renderLoop);
+
+function drawObj(obj, t) {
+  switch(obj.type) {
+    case "plate":{
+      const c=obj.active?"#6bcb77":"#ffd93d";
+      const pulse=obj.active?1:Math.sin(t*2)*.15+.85;
+      ctx.save();ctx.globalAlpha=pulse;
+      ctx.fillStyle=obj.active?"rgba(107,203,119,.3)":"rgba(255,217,61,.15)";
+      ctx.beginPath();ctx.roundRect(obj.x-22,obj.y-22,44,44,8);ctx.fill();
+      ctx.strokeStyle=c;ctx.lineWidth=2;
+      ctx.beginPath();ctx.roundRect(obj.x-20,obj.y-20,40,40,6);ctx.stroke();
+      if(obj.label){ctx.fillStyle=c;ctx.font="bold 13px Nunito,sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(obj.label,obj.x,obj.y);}
+      ctx.restore();break;
+    }
+    case "gate":{
+      if(obj.isOpen) break;
+      ctx.save();
+      ctx.fillStyle="rgba(255,107,107,.8)";ctx.fillRect(obj.x,obj.y,obj.w,obj.h);
+      ctx.strokeStyle="#ff6b6b";ctx.lineWidth=2;ctx.strokeRect(obj.x,obj.y,obj.w,obj.h);
+      ctx.fillStyle="rgba(0,0,0,.2)";
+      for(let s=0;s<Math.max(obj.w,obj.h);s+=14){if(obj.w>obj.h)ctx.fillRect(obj.x+s,obj.y,7,obj.h);else ctx.fillRect(obj.x,obj.y+s,obj.w,7);}
+      ctx.restore();break;
+    }
+    case "timedgate":{
+      if(obj.isOpen) break;
+      const g=Math.sin(t*4)*.2+.8;
+      ctx.save();ctx.globalAlpha=g;
+      ctx.fillStyle="rgba(6,214,160,.85)";ctx.fillRect(obj.x,obj.y,obj.w,obj.h);
+      ctx.strokeStyle="#06d6a0";ctx.lineWidth=2;ctx.strokeRect(obj.x,obj.y,obj.w,obj.h);
+      ctx.fillStyle="rgba(0,0,0,.2)";
+      for(let s=0;s<Math.max(obj.w,obj.h);s+=14){if(obj.w>obj.h)ctx.fillRect(obj.x+s,obj.y,7,obj.h);else ctx.fillRect(obj.x,obj.y+s,obj.w,7);}
+      ctx.restore();break;
+    }
+    case "box":
+    case "heavybox":{
+      ctx.save();
+      if((obj.carriers||[]).length>0){ctx.shadowColor=obj.color||"#ffd93d";ctx.shadowBlur=14;}
+      ctx.fillStyle=obj.color||"#ffd93d";ctx.fillRect(obj.x,obj.y,obj.w,obj.h);
+      ctx.fillStyle="rgba(255,255,255,.25)";ctx.fillRect(obj.x+4,obj.y+4,obj.w-8,6);
+      ctx.strokeStyle="rgba(0,0,0,.4)";ctx.lineWidth=2;ctx.strokeRect(obj.x,obj.y,obj.w,obj.h);
+      if(obj.type==="heavybox"){
+        ctx.fillStyle="rgba(0,0,0,.5)";ctx.font="18px sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";
+        ctx.fillText("📦",obj.x+obj.w/2,obj.y+obj.h/2);
+        const nc=obj.carriers?.length||0,nr=obj.need||2;
+        ctx.fillStyle=nc>=nr?"#6bcb77":"#ff6b6b";ctx.font="bold 10px Nunito,sans-serif";
+        ctx.fillText(`${nc}/${nr}`,obj.x+obj.w/2,obj.y-8);
+      }
+      ctx.restore();break;
+    }
+    case "goal":{
+      const p=Math.sin(t*2.5)*.15+.85;
+      ctx.save();ctx.globalAlpha=p;
+      const gr=ctx.createLinearGradient(obj.x,obj.y,obj.x+obj.w,obj.y+obj.h);
+      gr.addColorStop(0,"rgba(107,203,119,.35)");gr.addColorStop(1,"rgba(77,150,255,.25)");
+      ctx.fillStyle=gr;ctx.fillRect(obj.x,obj.y,obj.w,obj.h);
+      ctx.strokeStyle="#6bcb77";ctx.lineWidth=2;ctx.setLineDash([6,4]);ctx.strokeRect(obj.x,obj.y,obj.w,obj.h);ctx.setLineDash([]);
+      ctx.fillStyle="#6bcb77";ctx.font="bold 13px Nunito,sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";
+      ctx.fillText(obj.label||"EXIT",obj.x+obj.w/2,obj.y+obj.h/2);
+      ctx.restore();break;
+    }
+    case "danger":{
+      const fl=Math.sin(t*5)*.15+.85;
+      ctx.save();ctx.globalAlpha=fl;
+      ctx.fillStyle="rgba(255,107,107,.25)";ctx.fillRect(obj.x,obj.y,obj.w,obj.h);
+      ctx.strokeStyle="#ff6b6b";ctx.lineWidth=2;ctx.strokeRect(obj.x,obj.y,obj.w,obj.h);
+      ctx.fillStyle="rgba(255,107,107,.15)";
+      for(let s=0;s<obj.w;s+=16) ctx.fillRect(obj.x+s,obj.y,8,obj.h);
+      ctx.font="20px sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";
+      ctx.fillText("⚡",obj.x+obj.w/2,obj.y+obj.h/2);
+      ctx.restore();break;
+    }
+    case "colorzone":{
+      const p2=Math.sin(t*2)*.15+.85;
+      ctx.save();ctx.globalAlpha=obj.allCorrect?1:p2*.7;
+      ctx.fillStyle=obj.color+"44";ctx.fillRect(obj.x,obj.y,obj.w,obj.h);
+      ctx.strokeStyle=obj.color;ctx.lineWidth=obj.allCorrect?3:2;
+      if(!obj.allCorrect)ctx.setLineDash([6,4]);ctx.strokeRect(obj.x,obj.y,obj.w,obj.h);ctx.setLineDash([]);
+      ctx.fillStyle=obj.color;ctx.font="bold 12px Nunito,sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";
+      ctx.fillText((obj.pcolor||"").toUpperCase(),obj.x+obj.w/2,obj.y+obj.h/2);
+      if(obj.allCorrect){ctx.font="14px sans-serif";ctx.fillText("✓",obj.x+obj.w/2,obj.y+14);}
+      ctx.restore();break;
+    }
+    case "switch":{
+      const c=obj.activated?"#6bcb77":"#c77dff";
+      ctx.save();
+      ctx.fillStyle=obj.activated?"rgba(107,203,119,.3)":"rgba(199,125,255,.2)";
+      ctx.beginPath();ctx.arc(obj.x,obj.y,22,0,Math.PI*2);ctx.fill();
+      ctx.strokeStyle=c;ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(obj.x,obj.y,22,0,Math.PI*2);ctx.stroke();
+      ctx.fillStyle=c;ctx.font="bold 13px Nunito,sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";
+      ctx.fillText(obj.label||obj.order,obj.x,obj.y);
+      ctx.restore();break;
+    }
+  }
+}
+
+function drawPlayer(p, t) {
+  if(!p||p.dead) return;
+  const isMe = p.id===(S.myId||"host");
+  const color = PCOLORS[p.color]||"#fff";
+  const R = PLAYER_R;
+  const bob = p.moving ? Math.sin(t*8+(p.id.charCodeAt(0)||0))*2 : 0;
+  const px=p.x, py=p.y+bob;
+
+  ctx.save();
+  // shadow
+  ctx.fillStyle="rgba(0,0,0,.3)";ctx.beginPath();ctx.ellipse(px,py+R+2,R*.8,R*.3,0,0,Math.PI*2);ctx.fill();
+  if(isMe){ctx.shadowColor=color;ctx.shadowBlur=16;}
+  ctx.fillStyle=color;ctx.beginPath();ctx.arc(px,py,R,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle="rgba(255,255,255,.3)";ctx.beginPath();ctx.arc(px-4,py-4,R*.4,0,Math.PI*2);ctx.fill();
+  ctx.shadowBlur=0;
+  // eyes
+  const ex=p.facing==="left"?-5:p.facing==="right"?5:0;
+  ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(px+ex-3,py-2,3.5,0,Math.PI*2);ctx.fill();
+  ctx.beginPath();ctx.arc(px+ex+4,py-2,3.5,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle="#111";ctx.beginPath();ctx.arc(px+ex-2.5,py-2,1.8,0,Math.PI*2);ctx.fill();
+  ctx.beginPath();ctx.arc(px+ex+4.5,py-2,1.8,0,Math.PI*2);ctx.fill();
+  if(p.celebrating){ctx.font="16px sans-serif";ctx.textAlign="center";ctx.fillText("🎉",px+Math.sin(t*6)*8,py-R-8);}
+  if(isMe){ctx.strokeStyle="#fff";ctx.lineWidth=1.5;ctx.setLineDash([4,3]);ctx.beginPath();ctx.arc(px,py,R+4,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);}
+  if(p.mirrored){ctx.fillStyle="#c77dff";ctx.font="10px sans-serif";ctx.textAlign="center";ctx.fillText("↔",px,py-R-12);}
+  // nametag
+  ctx.shadowBlur=0;
+  const name2=isMe?(p.name+"★"):p.name;
+  ctx.font="bold 10px Nunito,sans-serif";ctx.textAlign="center";
+  const tw=ctx.measureText(name2).width+8;
+  ctx.fillStyle="rgba(0,0,0,.7)";ctx.beginPath();ctx.roundRect(px-tw/2,py-R-23,tw,14,4);ctx.fill();
+  ctx.fillStyle=isMe?"#ffd93d":"#e8eaf6";ctx.textBaseline="middle";ctx.fillText(name2,px,py-R-16);
+  ctx.restore();
+}
+
+function drawHUD(W,H) {
+  const pct=S.timeLeft/(S.level?.timeLimit||60);
+  const bw=W-80;
+  ctx.fillStyle="rgba(0,0,0,.55)";ctx.beginPath();ctx.roundRect(40,10,bw,10,5);ctx.fill();
+  ctx.fillStyle=pct>.5?"#6bcb77":pct>.25?"#ffd93d":"#ff6b6b";
+  ctx.beginPath();ctx.roundRect(40,10,bw*Math.max(0,pct),10,5);ctx.fill();
+  ctx.fillStyle="#fff";ctx.font="bold 12px Nunito,sans-serif";ctx.textAlign="right";ctx.textBaseline="middle";
+  ctx.fillText(Math.ceil(S.timeLeft)+"s",W-6,15);
+  ctx.fillStyle="rgba(0,0,0,.55)";ctx.beginPath();ctx.roundRect(6,5,170,22,6);ctx.fill();
+  ctx.fillStyle="#e8eaf6";ctx.font="bold 11px Nunito,sans-serif";ctx.textAlign="left";
+  ctx.fillText(`Lv.${S.levelId} ${S.level?.name||""}`,12,16);
+}
+function drawCountdown(W,H,n) {
+  ctx.fillStyle="rgba(0,0,0,.7)";ctx.fillRect(0,0,W,H);
+  ctx.fillStyle=n>0?"#ffd93d":"#6bcb77";
+  ctx.font=`bold ${n>0?120:70}px 'Fredoka One',cursive`;
+  ctx.textAlign="center";ctx.textBaseline="middle";
+  ctx.fillText(n>0?String(n):"GO!",W/2,H/2);
+}
+function drawWin(W,H,stars) {
+  ctx.fillStyle="rgba(0,0,0,.75)";ctx.fillRect(0,0,W,H);
+  ctx.fillStyle="#6bcb77";ctx.font="bold 52px 'Fredoka One',cursive";ctx.textAlign="center";ctx.textBaseline="middle";
+  ctx.fillText("LEVEL CLEAR!",W/2,H/2-55);
+  ctx.font="44px sans-serif";ctx.fillText("⭐".repeat(stars||1)+"☆".repeat(3-(stars||1)),W/2,H/2+5);
+  ctx.fillStyle="#e8eaf6";ctx.font="16px Nunito,sans-serif";ctx.fillText("See sidebar for next level →",W/2,H/2+60);
+}
+function drawFail(W,H) {
+  ctx.fillStyle="rgba(0,0,0,.78)";ctx.fillRect(0,0,W,H);
+  ctx.fillStyle="#ff6b6b";ctx.font="bold 52px 'Fredoka One',cursive";ctx.textAlign="center";ctx.textBaseline="middle";
+  ctx.fillText("TRY AGAIN!",W/2,H/2-20);
+  ctx.fillStyle="#e8eaf6";ctx.font="16px Nunito,sans-serif";ctx.fillText("Restarting automatically…",W/2,H/2+30);
+}
+
+// ── MOBILE D-PAD ───────────────────────────────────────────────
+const DPAD_DIRS = [
+  {k:"up",    sx:0,  sy:-48,label:"▲"},
+  {k:"down",  sx:0,  sy: 48,label:"▼"},
+  {k:"left",  sx:-48,sy:0,  label:"◀"},
+  {k:"right", sx: 48,sy:0,  label:"▶"},
+];
+const ACT_BTN = {k:"action",label:"E"};
+const DPAD_R = 26;
+
+function dpadPos(W,H){
+  const bx=68, by=H-90;
+  const dirs=DPAD_DIRS.map(d=>({...d,x:bx+d.sx,y:by+d.sy}));
+  const act={...ACT_BTN,x:W-70,y:H-80};
+  return{dirs,act};
+}
+function drawDpad(W,H){
+  if(W>700&&!("ontouchstart" in window)) return;
+  const{dirs,act}=dpadPos(W,H);
+  ctx.save();ctx.globalAlpha=.55;
+  for(const d of dirs){
+    ctx.fillStyle=S.dpad[d.k]?"#4d96ff":"rgba(20,24,40,.85)";
+    ctx.strokeStyle="#4d96ff";ctx.lineWidth=1.5;
+    ctx.beginPath();ctx.arc(d.x,d.y,DPAD_R,0,Math.PI*2);ctx.fill();ctx.stroke();
+    ctx.fillStyle="#fff";ctx.font="bold 15px sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(d.label,d.x,d.y);
+  }
+  ctx.fillStyle=S.dpad.action?"#ffd93d":"rgba(20,24,40,.85)";
+  ctx.strokeStyle="#ffd93d";ctx.lineWidth=1.5;
+  ctx.beginPath();ctx.arc(act.x,act.y,DPAD_R+3,0,Math.PI*2);ctx.fill();ctx.stroke();
+  ctx.fillStyle="#fff";ctx.font="bold 14px Nunito,sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(act.label,act.x,act.y);
+  ctx.restore();
+}
+
+function bindDpad(){
+  const hitTest=(cx,cy)=>{
+    const W=canvas.width,H=canvas.height;
+    const{dirs,act}=dpadPos(W,H);
+    for(const d of dirs) if(Math.hypot(cx-d.x,cy-d.y)<DPAD_R+10) return d.k;
+    if(Math.hypot(cx-act.x,cy-act.y)<DPAD_R+14) return"action";
+    return null;
+  };
+  const tmap=new Map();
+  canvas.addEventListener("touchstart",e=>{
+    e.preventDefault();
+    for(const t of e.changedTouches){
+      const k=hitTest(t.clientX,t.clientY);
+      if(k){tmap.set(t.identifier,k);S.keys[k]=true;S.dpad[k]=true;}
+    }
+  },{passive:false});
+  canvas.addEventListener("touchmove",e=>{
+    e.preventDefault();
+    for(const t of e.changedTouches){
+      const old=tmap.get(t.identifier);
+      const nw=hitTest(t.clientX,t.clientY);
+      if(old!==nw){if(old){S.keys[old]=false;S.dpad[old]=false;}if(nw){S.keys[nw]=true;S.dpad[nw]=true;}tmap.set(t.identifier,nw);}
+    }
+  },{passive:false});
+  const endT=e=>{
+    e.preventDefault();
+    for(const t of e.changedTouches){const k=tmap.get(t.identifier);if(k){S.keys[k]=false;S.dpad[k]=false;}tmap.delete(t.identifier);}
+  };
+  canvas.addEventListener("touchend",endT,{passive:false});
+  canvas.addEventListener("touchcancel",endT,{passive:false});
+}
+bindDpad();
+
+// ── KEYBOARD ───────────────────────────────────────────────────
+const KMAP={ArrowUp:"up",ArrowDown:"down",ArrowLeft:"left",ArrowRight:"right",
+  w:"up",s:"down",a:"left",d:"right",W:"up",S:"down",A:"left",D:"right"," ":"action",e:"action",E:"action"};
+window.addEventListener("keydown",ev=>{if(KMAP[ev.key]){S.keys[KMAP[ev.key]]=true;if(ev.key===" ")ev.preventDefault();}});
+window.addEventListener("keyup",ev=>{if(KMAP[ev.key])S.keys[KMAP[ev.key]]=false;});
+
+// ── SCOREBOARD & CHAT ──────────────────────────────────────────
+function updateSlist(){
+  const sl=$("slist");
+  sl.innerHTML=Object.values(S.players).map(p=>{
+    const isMe=p.id===(S.myId||"host");
+    const c=PCOLORS[p.color]||"#fff";
+    const st=p.dead?"💀":p.atGoal?"✅":p.celebrating?"🎉":"🎮";
+    return`<div class="sitem${isMe?" me":""}">
+      <div class="dot" style="background:${c}"></div>
+      <div><div class="sname">${esc(p.name)}${isMe?" ★":""}</div><div class="sstat">${st} ${p.color||""}</div></div>
+    </div>`;
+  }).join("");
+}
+function addChat(name,text,isOwn,isSys){
+  const d=document.createElement("div");
+  d.className="cmsg"+(isOwn?" own":"")+(isSys?" sys":"");
+  if(isSys) d.textContent=text;
+  else d.innerHTML=`<span class="sdr">${esc(name)}:</span> ${esc(text)}`;
+  $("cmsgs").appendChild(d);
+  $("cmsgs").scrollTop=$("cmsgs").scrollHeight;
+}
+function sendChat(){
+  const t=$("cin").value.trim(); if(!t) return;
+  $("cin").value="";
+  addChat(S.myName,t,true,false);
+  const m={type:"chat",name:S.myName,text:t};
+  if(S.isHost) NET.broadcast(m); else NET.sendHost(m);
+}
+$("csend").addEventListener("click",sendChat);
+$("cin").addEventListener("keydown",e=>{ if(e.key==="Enter") sendChat(); });
+
+// ── PLAYER CHIPS ───────────────────────────────────────────────
+function updateChips(){
+  const el=$("pChips"); el.innerHTML="";
+  for(const[id,p]of Object.entries(S.players)){
+    const c=PCOLORS[p.color]||"#fff";
+    const isMe=(id==="host"&&S.isHost)||(id===S.myId);
+    const chip=document.createElement("div");chip.className="chip";
+    chip.innerHTML=`<div class="dot" style="background:${c}"></div>${esc(p.name)}${isMe?" (you)":""}`;
+    el.appendChild(chip);
+  }
+}
+
+// ── LEVEL SELECT ───────────────────────────────────────────────
+function showLevelSel(){
+  showScreen("levelsel");
+  buildGrid();
+  $("lsNote").textContent = S.isHost?"Click a level to start for everyone!":"Waiting for host to choose a level…";
+}
+function buildGrid(){
+  $("lgrid").innerHTML="";
+  LEVELS.forEach((lvl,i)=>{
+    const stars=S.levelStars[lvl.id]||0;
+    const starStr=stars>0?"⭐".repeat(stars)+"☆".repeat(3-stars):"☆☆☆";
+    const card=document.createElement("div");
+    card.className="lcard"+(S.isHost?"":"guest");
+    card.innerHTML=`
+      <div class="ltimer">⏱${lvl.timeLimit}s</div>
+      <div class="ln">${String(lvl.id).padStart(2,"0")}</div>
+      <div class="lname">${esc(lvl.name)}</div>
+      <div class="ldesc">${esc(lvl.desc)}</div>
+      <div class="lstars">${starStr}</div>
+      <div class="lbar" style="background:${lvl.accentColor||"#4d96ff"}"></div>`;
+    if(S.isHost){
+      card.addEventListener("click",()=>{
+        NET.broadcast({type:"start-level",levelId:lvl.id});
+        startLevel(lvl.id);
+      });
+    }
+    $("lgrid").appendChild(card);
+  });
+}
+
+// ── LOBBY BUTTONS ──────────────────────────────────────────────
+const savedName=localStorage.getItem("pikopark_name");
+if(savedName) $("nameIn").value=savedName;
+$("nameIn").addEventListener("input",e=>localStorage.setItem("pikopark_name",e.target.value));
+
+$("createBtn").addEventListener("click",()=>{
+  const name=$("nameIn").value.trim();
+  if(!name){setMsg("Enter your name first","err");return;}
+  S.myName=name; S.isHost=true; S.myId="host";
+  $("createBtn").disabled=true;$("joinBtn").disabled=true;
+  $("initBtns").style.display="none"; $("hostUI").style.display="";
+  $("pinDisp").textContent="…";$("pinStatus").textContent="Connecting…";
+  NET.createRoom(
+    pin=>{ $("pinDisp").textContent=pin; $("pinStatus").textContent=`✅ Room ready!`; setMsg(`Share PIN ${pin}!`,"ok"); },
+    err=>{ $("pinStatus").textContent="⚠️ "+err; setMsg("Error connecting","err"); $("createBtn").disabled=false; }
+  );
+  addPlayer("host", name, PCOLOR_KEYS[0]);
+  updateChips();
+});
+
+$("pinDisp").addEventListener("click",()=>{
+  navigator.clipboard.writeText(NET.pin||"").then(()=>toast("PIN copied!","ok")).catch(()=>{});
+});
+
+$("startBtn").addEventListener("click",()=>{
+  if(NET.connIds().length===0){setMsg("Need at least 1 more player!","err");return;}
+  NET.broadcast({type:"show-level-select"});
+  showLevelSel();
+});
+
+// PIN input
+const pinEls=[..."012345"].map(i=>$("p"+i));
+pinEls.forEach((el,i)=>{
+  el.addEventListener("input",e=>{
+    el.value=el.value.replace(/\D/g,"").slice(0,1);
+    if(el.value){el.classList.add("filled");if(i<5)pinEls[i+1].focus();}
+    else el.classList.remove("filled");
+  });
+  el.addEventListener("keydown",e=>{if(e.key==="Backspace"&&!el.value&&i>0)pinEls[i-1].focus();if(e.key==="Enter")$("joinBtn").click();});
+  el.addEventListener("paste",e=>{
+    e.preventDefault();
+    const txt=(e.clipboardData||window.clipboardData).getData("text").replace(/\D/g,"").slice(0,6);
+    txt.split("").forEach((ch,j)=>{if(pinEls[i+j]){pinEls[i+j].value=ch;pinEls[i+j].classList.add("filled");}});
+    pinEls[Math.min(i+txt.length,5)].focus();
+  });
+});
+function getPin(){return pinEls.map(e=>e.value).join("");}
+
+$("joinBtn").addEventListener("click",()=>{
+  const name=$("nameIn").value.trim();
+  if(!name){setMsg("Enter your name first","err");return;}
+  const pin=getPin();
+  if(pin.length!==6){setMsg("Enter the full 6-digit PIN","err");pinEls[pin.length]?.focus();return;}
+  S.myName=name; S.isHost=false;
+  $("createBtn").disabled=true;$("joinBtn").disabled=true;
+  $("initBtns").style.display="none";$("joinUI").style.display="";
+  $("jConn").style.display="";$("jOK").style.display="none";$("jFail").style.display="none";
+  $("jStep").textContent="Reaching host room…";
+  NET.joinRoom(pin,
+    id=>{$("jConn").style.display="none";$("jOK").style.display="";setMsg("Connected!","ok");},
+    err=>{$("jConn").style.display="none";$("jFail").style.display="";$("jFailMsg").textContent=err;$("createBtn").disabled=false;$("joinBtn").disabled=false;}
+  );
+});
+
+$("retryJoin").addEventListener("click",()=>{
+  $("jFail").style.display="none";$("joinUI").style.display="none";$("initBtns").style.display="";
+  $("createBtn").disabled=false;$("joinBtn").disabled=false;
+  pinEls.forEach(e=>{e.value="";e.classList.remove("filled");});
+  setMsg("","");
+});
+
+// ── GAME CONTROL BUTTONS ───────────────────────────────────────
+$("nextLvlBtn").addEventListener("click",()=>{
+  if(!S.isHost) return;
+  $("nextLvlBtn").style.display="none";$("retryLvlBtn").style.display="none";
+  clearTimeout(S._failTO);clearTimeout(S._winTO);
+  if(S.levelId>=LEVELS.length){showGameOver();return;}
+  NET.broadcast({type:"show-level-select"});
+  showLevelSel();
+});
+$("retryLvlBtn").addEventListener("click",()=>{if(S.isHost){clearTimeout(S._failTO);doRetry();}});
+$("toLobbyBtn").addEventListener("click",()=>{
+  stopSim();clearInterval(S._inputInt);clearTimeout(S._failTO);clearTimeout(S._winTO);
+  $("nextLvlBtn").style.display="none";$("retryLvlBtn").style.display="none";
+  if(S.isHost){NET.broadcast({type:"show-level-select"});showLevelSel();}
+  else showScreen("lobby");
+});
+$("backBtn").addEventListener("click",()=>showScreen("lobby"));
+
+// ── HINT ────────────────────────────────────────────────────────
+$("hintBtn").addEventListener("click",()=>$("hintPop").classList.toggle("show"));
+document.addEventListener("click",e=>{
+  if(!$("hintPop").contains(e.target)&&e.target!==$("hintBtn"))$("hintPop").classList.remove("show");
+});
+
+// ── GAME OVER ──────────────────────────────────────────────────
+function showGameOver(){
+  const tot=Object.values(S.levelStars).reduce((s,v)=>s+v,0);
+  $("goStars").textContent=`⭐ ${tot} / ${LEVELS.length*3}`;
+  $("goLb").innerHTML=Object.values(S.players).map((p,i)=>{
+    const medals=["🥇","🥈","🥉"];
+    return`<div class="lbrow"><div class="lb-rank">${medals[i]||i+1}</div>
+      <div style="font-weight:700;font-size:.88rem;color:${PCOLORS[p.color]||"#fff"}">${esc(p.name)}${p.id===(S.myId||"host")?" (you)":""}</div></div>`;
+  }).join("");
+  $("gameOverOv").style.display="";
+}
+$("goPlayAgain").addEventListener("click",()=>{
+  $("gameOverOv").style.display="none";
+  S.levelStars={};
+  if(S.isHost){NET.broadcast({type:"show-level-select"});showLevelSel();}
+});
+</script>
+</body>
+</html>
